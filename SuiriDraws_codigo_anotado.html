@@ -1,0 +1,983 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><!-- 🟦 NOTA DE CÓDIGO: ESTILOS BASE
+Este primer bloque CSS contiene ajustes generales del documento: márgenes, tipografía inicial,
+imágenes y comportamiento de elementos ocultos. No pertenece a una página específica.
+--> 
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 🟪 NOTA DE CÓDIGO: ESTILOS DEL REPRODUCTOR Y LA MESA DE CHARLA
+Este bloque controla la apariencia del reproductor de música, la portada de la canción,
+la barra de avance, el volumen y la distribución de la sección «La mesa de charla».
+--> 
+<style>body{margin:0}button:disabled{opacity:.4;cursor:default}
+#mins{min-width:5em}
+.player{max-width:420px;margin:auto;text-align:center}
+.track{display:flex;gap:16px;align-items:center;text-align:left;margin-bottom:16px}
+.track>div{min-width:0}.track p{margin:0}
+#cover{width:96px;height:96px;flex:none;border-radius:50%;box-shadow:0 0 0 4px #484d6d}
+#cover svg{display:block;width:100%;height:100%;border-radius:50%}
+#seek{-webkit-appearance:none;appearance:none;width:100%;height:6px;padding:0;border:0;border-radius:9px;background:linear-gradient(90deg,#c5979d var(--p,0%),#484d6d 0);cursor:pointer}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#c5979d}
+#seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#c5979d}
+.times{display:flex;justify-content:space-between;font-size:.85rem;font-variant-numeric:tabular-nums}
+.controls{margin:10px 0 16px;gap:18px}
+.controls button{width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%}
+.controls #play{width:68px;height:68px}
+.controls svg{width:24px;height:24px;fill:currentColor}
+#vol{width:150px;padding:0;accent-color:#c5979d}
+.mesa{display:grid;gap:20px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.mesa .player{max-width:none;margin:0;display:flex;flex-direction:column;justify-content:center}
+.player .track{flex-direction:column;text-align:center}
+.player #cover{width:150px;height:150px}
+.player #seek{flex:none}
+#feed{max-height:250px;overflow-y:auto;margin-top:12px}
+@media(max-width:760px){.mesa{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.titulo{padding:18px 20px;text-align:center}
+.titulo h2{margin:0}
+.mesa .player{flex:1}
+.chat{display:flex;flex-direction:column}
+.chat form p{margin:0 0 10px}
+.chat textarea{resize:none}
+#feed{flex:1 1 0;min-height:240px;max-height:none;padding-right:14px;margin-bottom:4px}
+#feed::-webkit-scrollbar{width:8px}
+#feed::-webkit-scrollbar-track{background:#2b193d;border-radius:8px}
+#feed::-webkit-scrollbar-thumb{background:#c5979d;border-radius:8px}
+@supports not selector(::-webkit-scrollbar){#feed{scrollbar-width:thin;scrollbar-color:#c5979d #2b193d}}
+.oculto{position:absolute;opacity:0;width:1px!important;height:1px;pointer-events:none}
+label:has(+.oculto:focus-visible){outline:3px solid var(--pink)}
+.compose{display:flex;gap:12px;align-items:flex-start;padding:4px 0 0 12px}
+#feed{padding-left:12px}
+.compose p{flex:1;min-width:0}
+.yo{display:flex;flex-direction:column;align-items:center;max-width:80px;text-align:center;overflow-wrap:anywhere;line-height:1.3}.yo .avatar{margin:8px 0 10px;box-sizing:content-box}
+.avatar{width:52px;height:52px;flex:none;border-radius:50%;background:#4b8f8c center/cover;color:#2b193d;display:grid;place-items:center;font:400 1.6rem var(--disp);box-shadow:0 0 0 2px #c5979d}
+.avatar.mini{display:inline-grid;width:28px;height:28px;font-size:1rem;margin-right:8px;vertical-align:middle}
+</style>
+<title>SuiriDraws</title>
+<meta name="claude:search" content="Prototipo de blog de dibujo con mini tienda. Tiene bienvenida, temporizador pomodoro, música lofi, comentarios de ejemplo y categorías circulares de ilustraciones, recursos, tiendita y blog.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;800&display=swap">
+<!-- 🩷 NOTA DE CÓDIGO: DISEÑO VISUAL GENERAL DE SUIRIDRAWS
+Este bloque es la hoja de estilos principal: colores, fuentes, botones, tarjetas,
+galerías, formularios, blog, menú, perfil y adaptación a pantallas pequeñas.
+Las reglas se aplican a distintas páginas; no contienen el contenido de las páginas.
+--> 
+<style>
+/* una sola columna tipo cuaderno de bocetos; pares lado a lado en pantallas anchas */
+:root{--paper:#2b193d;--card:#2c365e;--ink:#c5979d;--soft:#c5979d;--pink:#c5979d;--mint:#4b8f8c;--line:#484d6d;--onpink:#2b193d;color-scheme:dark;
+--disp:'Gochi Hand',cursive;--body:'Nunito',system-ui,sans-serif}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body)}
+.wrap{max-width:960px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(3rem,11vw,5.5rem)}h2{font-size:2.3rem;margin-bottom:12px}h3{font-size:1.5rem}
+section{margin-top:56px;min-width:0}
+header{text-align:center}
+header svg{display:block;margin:auto;max-width:100%}
+button,input,textarea,select,.btn{font:600 1rem var(--body);border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 18px}
+button,.btn{cursor:pointer;text-decoration:none;display:inline-block}
+.main{background:var(--pink);border-color:var(--pink);color:var(--onpink)}
+[aria-pressed="true"]{background:var(--mint)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+textarea,input,select{border-radius:14px;border-color:var(--line);width:100%;box-sizing:border-box;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.two{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;min-width:0}
+.center{text-align:center;justify-content:center}
+#time{font:400 5rem var(--disp);font-variant-numeric:tabular-nums}
+.ring{width:220px;height:220px;margin:12px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pink) var(--p,0%),var(--line) 0)}
+.ring>div{width:194px;height:194px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.video{aspect-ratio:16/9;border-radius:14px;background:var(--mint);display:grid;place-items:center;text-align:center;padding:12px}
+.msg{border-top:2px dashed var(--line);padding:12px 0;overflow-wrap:anywhere}
+.msg small{color:var(--soft)}
+.circles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:600px){.circles{grid-template-columns:repeat(2,1fr)}}
+.circles button{aspect-ratio:1;border-radius:50%;padding:8px;font:400 1.5rem var(--disp);border-width:3px}
+.circles b{display:block;font-size:2rem;font-weight:400}
+.items{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:20px}
+.note{color:var(--soft);font-size:.9rem}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .15s}button:hover{transform:translateY(-2px)}}
+.main{background:#c5979d;border-color:#c5979d;color:#2b193d}
+[aria-pressed="true"]{color:#2b193d}
+.video{color:#2b193d}
+.circles button{color:#2b193d;font-weight:400;border-color:transparent}
+.circles button:nth-child(1){background:#c5979d}
+.circles button:nth-child(2){background:#4b8f8c}
+.circles button:nth-child(3){background:#484d6d}
+.circles button:nth-child(4){background:#2c365e}
+.circles button[aria-pressed="true"]{border-color:#c5979d;outline:3px solid #484d6d;outline-offset:3px}
+.circles button:nth-child(3),.circles button:nth-child(4){color:#c5979d}
+.circles button:nth-child(4){border-color:#4b8f8c}
+.circles button[aria-pressed="true"]{border-color:#c5979d;outline-color:#4b8f8c}
+/* circulos: un solo color por categoria */
+.circles{padding:8px}
+.circles button:nth-child(1){--c:#c5979d}
+.circles button:nth-child(2){--c:#4b8f8c}
+.circles button:nth-child(3){--c:#484d6d}
+.circles button:nth-child(4){--c:#2c365e}
+.circles button:nth-child(n){background:var(--c);border:3px solid var(--c);outline:3px solid transparent;outline-offset:4px}
+.circles button[aria-pressed="true"]:nth-child(n){border-color:var(--c);outline-color:var(--c)}
+.circles button:focus-visible:nth-child(n){outline-color:#c5979d}
+/* detalles: estrellas, brillos y costuras */
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='323' height='323'%3E%3Cpolygon points='40.7,35.0 45.6,42.5 54.5,41.7 48.8,48.6 52.4,56.8 44.0,53.6 37.3,59.5 37.8,50.5 30.1,46.0 38.8,43.7' fill='%23c5979d' opacity='0.35'/%3E%3Cpolygon points='207.2,68.3 207.7,72.4 211.6,73.8 207.9,75.6 207.8,79.7 204.9,76.7 200.9,77.9 202.9,74.2 200.6,70.8 204.6,71.6' fill='%234b8f8c' opacity='0.55'/%3E%3Cpolygon points='129.1,137.0 130.2,139.5 132.9,139.8 130.8,141.6 131.5,144.2 129.1,142.8 126.7,144.2 127.4,141.6 125.3,139.8 128.0,139.5' fill='%23c5979d' opacity='0.45'/%3E%3Cpolygon points='277.0,169.5 278.2,176.3 284.8,178.3 278.8,181.5 279.0,188.4 274.0,183.7 267.5,186.0 270.4,179.8 266.2,174.3 273.1,175.2' fill='%238a6fb0' opacity='0.4'/%3E%3Cpolygon points='66.8,231.4 70.4,235.6 75.8,234.3 72.9,239.0 75.8,243.7 70.4,242.4 66.8,246.6 66.4,241.1 61.3,239.0 66.4,236.9' fill='%234b8f8c' opacity='0.4'/%3E%3Cpolygon points='193.1,267.0 195.6,276.4 205.0,278.5 196.9,283.7 197.8,293.3 190.3,287.1 181.5,291.0 185.0,282.0 178.6,274.8 188.2,275.3' fill='%23c5979d' opacity='0.25'/%3E%3Cpolygon points='292.8,37.8 293.9,40.3 296.6,40.6 294.5,42.4 295.2,45.0 292.8,43.6 290.4,45.0 291.1,42.4 289.0,40.6 291.7,40.3' fill='%238a6fb0' opacity='0.6'/%3E%3C/svg%3E"),radial-gradient(circle at 10% 5%,rgba(72,77,109,.55),transparent 35%),radial-gradient(circle at 90% 45%,rgba(44,54,94,.7),transparent 40%)}
+.card{outline:2px dashed rgba(197,151,157,.35);outline-offset:-9px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+header h1{text-shadow:4px 4px 0 #2c365e}
+button:disabled{opacity:.4;cursor:default}
+#mins{min-width:5em}
+.player{max-width:420px;margin:auto;text-align:center}
+.track{display:flex;gap:16px;align-items:center;text-align:left;margin-bottom:16px}
+.track>div{min-width:0}.track p{margin:0}
+#cover{width:96px;height:96px;flex:none;border-radius:50%;box-shadow:0 0 0 4px #484d6d}
+#cover svg{display:block;width:100%;height:100%;border-radius:50%}
+#seek{-webkit-appearance:none;appearance:none;width:100%;height:6px;padding:0;border:0;border-radius:9px;background:linear-gradient(90deg,#c5979d var(--p,0%),#484d6d 0);cursor:pointer}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#c5979d}
+#seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#c5979d}
+.times{display:flex;justify-content:space-between;font-size:.85rem;font-variant-numeric:tabular-nums}
+.controls{margin:10px 0 16px;gap:18px}
+.controls button{width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%}
+.controls #play{width:68px;height:68px}
+.controls svg{width:24px;height:24px;fill:currentColor}
+#vol{width:150px;padding:0;accent-color:#c5979d}
+.mesa{display:grid;gap:20px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.mesa .player{max-width:none;margin:0;display:flex;flex-direction:column;justify-content:center}
+.player .track{flex-direction:column;text-align:center}
+.player #cover{width:150px;height:150px}
+.player #seek{flex:none}
+#feed{max-height:250px;overflow-y:auto;margin-top:12px}
+@media(max-width:760px){.mesa{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.titulo{padding:18px 20px;text-align:center}
+.titulo h2{margin:0}
+.mesa .player{flex:1}
+.chat{display:flex;flex-direction:column}
+.chat form p{margin:0 0 10px}
+.chat textarea{resize:none}
+#feed{flex:1 1 0;min-height:240px;max-height:none;padding-right:14px;margin-bottom:4px}
+#feed::-webkit-scrollbar{width:8px}
+#feed::-webkit-scrollbar-track{background:#2b193d;border-radius:8px}
+#feed::-webkit-scrollbar-thumb{background:#c5979d;border-radius:8px}
+@supports not selector(::-webkit-scrollbar){#feed{scrollbar-width:thin;scrollbar-color:#c5979d #2b193d}}
+#chars{width:min(440px,calc(100% - 32px));padding:0;border:2px solid #c5979d;border-radius:22px;background:#2c365e;color:var(--ink);text-align:center}
+#chars::backdrop{background:rgba(20,8,32,.7)}
+#chars .box{padding:20px}
+#charlist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+#charlist button{padding:6px 2px;border-radius:16px;border-color:transparent;background:none;font-size:.8rem;min-width:0;color:var(--ink)}
+#charlist button:hover,#charlist button[aria-pressed="true"]{border-color:#c5979d;background:#484d6d}
+#charlist img{display:block;width:100%;max-width:72px;margin:0 auto 4px;border-radius:50%}
+a.btn{text-align:center}
+.galeria{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));margin-top:32px}
+.obra{display:flex;flex-direction:column;gap:8px}
+.obra img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px}
+.obra p{margin:0;flex:1}
+.obra strong{font-size:1.2rem}
+#nueva{width:min(400px,calc(100% - 32px));padding:0;border:2px solid #c5979d;border-radius:22px;background:#2c365e;color:var(--ink)}
+#nueva::backdrop{background:rgba(20,8,32,.7)}
+#nueva .box{padding:20px}
+.win{width:min(440px,calc(100% - 32px));padding:0;border:2px solid #c5979d;border-radius:22px;background:#2c365e;color:var(--ink)}
+.win::backdrop{background:rgba(20,8,32,.7)}
+.win .box{padding:20px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;background:#2c365e;border:2px solid #c5979d;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:20}
+#lista{max-width:640px;margin:32px auto 0;display:flex;flex-direction:column;gap:14px}
+.pick{display:flex;gap:10px;align-items:center}
+#lista input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#c5979d}
+.fila{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.fila img{width:72px;height:72px;border-radius:12px;object-fit:cover}.fila{position:relative;padding-right:54px}.remove-fav{position:absolute;right:14px;top:8px;width:auto;height:auto;padding:0;border:0;background:transparent;color:var(--ink);border-radius:0;font-size:1.8rem;line-height:1;box-shadow:none}
+.fila>div{flex:1;min-width:120px}
+.pie{justify-content:space-between}
+body{min-height:100vh}
+#auth .box{display:grid;gap:12px}
+#auth form p{margin:10px 0}
+#auth form label{display:block;margin-bottom:6px}
+#auth .row{gap:10px}
+.intro{max-width:680px;margin:18px auto 24px}
+#session{font-weight:800}
+#retos .daily-challenge{margin-top:34px;text-align:center;padding:clamp(24px,5vw,52px);background:var(--card);border:2px solid var(--pink)}
+.challenge-kicker{letter-spacing:.18em;font-size:.78rem;font-weight:800;color:var(--pink)}
+#retos .daily-challenge h2{font-size:clamp(2.2rem,6vw,3.5rem);margin:12px 0}
+.challenge-heading{justify-content:space-between;margin-bottom:12px}
+.challenge-art{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--paper)}
+.challenge-card{display:flex;flex-direction:column;gap:8px}
+.challenge-card .like-btn{align-self:flex-start}
+.challenge-card .like-btn[aria-pressed="true"]{background:var(--pink);color:var(--onpink)}
+#storegallery .store-card{display:flex;flex-direction:column;gap:10px}
+#storegallery .store-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--paper)}
+#storegallery .store-card .store-description{flex:1}
+#productdetail .box{max-height:min(82vh,760px);overflow:auto}
+#productdetail ul{padding-left:22px}
+
+#blog .blog-section-head{justify-content:space-between;align-items:center;margin-bottom:14px}
+.blog-filters{display:flex;gap:9px;overflow-x:auto;padding:8px 2px 14px;margin-bottom:14px}
+.blog-filters button{white-space:nowrap;font-size:.9rem;padding:7px 14px}
+.blog-filters button[aria-pressed="true"]{background:var(--mint);color:var(--onpink)}
+.blog-post-grid{display:grid;grid-template-columns:repeat(auto-fill,245px);justify-content:start;align-content:start;align-items:stretch;gap:20px;width:100%;box-sizing:border-box}
+.blog-post{width:100%;min-width:0;min-height:340px;margin:0;box-sizing:border-box;display:flex;flex-direction:column}
+.blog-post .blog-summary{flex:1}
+.blog-post>button{margin-top:auto}
+.blog-post img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:13px;background:var(--paper)}
+.blog-post .blog-summary{min-height:3em}
+.blog-post .blog-category{font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mint);font-weight:800}
+.stories-row{display:flex;gap:14px;overflow-x:auto;padding:8px 3px 14px}
+.story-bubble{flex:0 0 86px;width:86px;padding:4px;border:3px solid var(--pink);border-radius:50%;aspect-ratio:1;overflow:hidden;background:var(--card)}
+.story-bubble img,.story-bubble video{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.story-label{font-size:.8rem;text-align:center;max-width:90px;overflow-wrap:anywhere}
+.story-item{display:grid;justify-items:center;gap:5px;flex:none}
+.story-add{display:grid;place-items:center;width:86px;height:86px;border:3px dashed var(--mint);border-radius:50%;background:var(--card);font-size:2rem;color:var(--mint);cursor:pointer}.story-add:hover{transform:scale(1.04)}
+.blog-comments{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}.blog-comment{padding:12px;margin:10px 0;border-radius:12px;background:var(--paper)}.blog-comment p{margin:6px 0}.blog-comment .comment-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.blog-comment button{font-size:.82rem;padding:5px 10px}.blog-reply{margin-left:22px;border-left:3px solid var(--mint)}.comment-form textarea{width:100%;min-height:75px}
+#storymedia img,#storymedia video{display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:12px;background:#111}
+@media(max-width:600px){.blog-post-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),245px));gap:20px}.blog-post{min-height:320px;padding:14px}.blog-post h3{font-size:1.3rem}}
+@media(max-width:390px){.blog-post-grid{grid-template-columns:minmax(0,245px);gap:20px}.blog-post{min-height:300px;padding:11px}.blog-post h3{font-size:1.1rem}}
+
+/* Menú lateral de cuenta */
+#menuToggle{position:fixed;top:14px;left:14px;z-index:1200;width:48px;height:48px;padding:7px;border-radius:14px;background:var(--card);border:2px solid var(--ink);display:grid;place-content:center;gap:5px}
+#menuToggle span{display:block;width:24px;height:3px;border-radius:4px;background:var(--ink)}
+#accountMenu{position:fixed;inset:0 auto 0 0;margin:0;width:min(340px,88vw);max-width:none;height:100dvh;max-height:none;border:0;border-right:2px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink);padding:22px;box-sizing:border-box;z-index:1300;box-shadow:12px 0 40px #0008}
+#accountMenu::backdrop{background:#0009}
+.account-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.account-profile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;width:100%;margin:22px 0;padding:18px 14px;border-radius:18px;background:var(--card)}
+.account-profile .avatar{width:58px;height:58px;margin-bottom:12px}
+.account-profile #menuName{display:block;margin-top:2px}
+.account-profile #menuHint{display:none}
+#profileDialog .box{max-height:82vh;overflow:auto}
+.profile-activity{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+.profile-activity button{text-align:left;white-space:normal}
+</style>
+<!-- 🟨 PÁGINA PRINCIPAL: INICIO
+Desde aquí comienza el contenido visual de SuiriDraws. Incluye el encabezado,
+el temporizador de dibujo/descanso, el espacio de video, la mesa de charla
+y los accesos a las demás secciones.
+-->
+
+<div class="wrap">
+<button type="button" id="menuToggle" aria-label="Abrir menú" aria-controls="accountMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+<div id="inicio">
+<header>
+  <h1>SuiriDraws</h1>
+  <svg width="260" height="22" viewBox="0 0 260 22" aria-hidden="true"><path d="M5 14C50 2 80 22 130 11S210 3 255 12" fill="none" stroke="var(--pink)" stroke-width="5" stroke-linecap="round"/></svg>
+  <p>Bienvenida a mi rincón de dibujo. Saca tu cuaderno y quédate un ratito.</p>
+  <p class="intro">Este es un espacio de recreación donde puedes conversar con otras personas en nuestra mesa de trabajo, ver mis dibujos y descubrir productos digitales y físicos en la tiendita.</p>
+  <div class="row center"><button type="button" class="main" id="openauth">Login</button><span id="session" class="note" aria-live="polite"></span><button type="button" id="logout" hidden>Cerrar sesión</button></div>
+  <p id="hello" class="note" aria-live="polite"></p>
+</header>
+
+<section>
+  <h2>Dibujemos juntas</h2>
+  <div class="two">
+    <div class="card center">
+      <div class="row center" id="modes"><button data-k="draw" aria-pressed="true">Dibujar</button><button data-k="rest" aria-pressed="false">Descanso</button></div>
+      <div class="row center" style="margin-top:12px"><button id="less" aria-label="Quitar 5 minutos">− 5</button><strong id="mins" aria-live="polite">25 min</strong><button id="more" aria-label="Sumar 5 minutos">+ 5</button></div>
+      <div class="ring" id="ring"><div><span id="time" role="timer">25:00</span></div></div>
+      <div class="row center"><button class="main" id="go">Empezar</button><button id="reset">Reiniciar</button></div>
+      <p id="done" class="note" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h3>Mírame dibujar</h3>
+      <div class="video"><div><p>Aquí va el video de tu canal</p><a class="btn" href="https://www.youtube.com/" target="_blank" rel="noopener">Ver en YouTube</a></div></div>
+      <p class="note">En este prototipo el video no se puede incrustar. En tu sitio final se reproducirá aquí mismo.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  
+  <div class="mesa">
+  <div class="side">
+  <div class="titulo"><h2>La mesa de charla</h2></div>
+  <div class="card player">
+    <div class="track"><div id="cover" aria-hidden="true"></div><div aria-live="polite"><h3 id="song"></h3><p class="note" id="mood"></p></div></div>
+    <input type="range" id="seek" min="0" value="0" step="1" aria-label="Avance de la canción">
+    <div class="times"><span id="now">0:00</span><span id="dur">0:00</span></div>
+    <div class="row center controls">
+      <button id="prev" aria-label="Canción anterior"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+      <button id="play" class="main" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="icon" d="M7 4l13 8-13 8z"/></svg></button>
+      <button id="next" aria-label="Canción siguiente"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5l11 7-11 7z"/></svg></button>
+    </div>
+    <div class="row center"><label class="note" for="vol">Volumen</label><input type="range" id="vol" min="0" max="100" value="50"></div>
+  </div>
+  </div>
+  <div class="card chat">
+    <form id="post">
+      <div class="compose"><div class="yo"><span class="avatar" id="myava"></span><small id="myname"></small></div><p><textarea id="text" rows="2" maxlength="500" required aria-label="Tu mensaje" placeholder="¿Qué estás dibujando hoy?"></textarea></p></div>
+      <button class="main" id="send" hidden>Publicar</button>
+    </form>
+    <div id="feed" aria-live="polite"></div>
+  </div>
+</div>
+</section>
+
+<section>
+  <h2>Productos digitales</h2>
+  <div class="circles" id="cats">
+    <button data-c="0" aria-pressed="false"><b aria-hidden="true">✎</b>Ilustraciones</button>
+    <button data-c="1" aria-pressed="false"><b aria-hidden="true">✦</b>Retos</button>
+    <button data-c="2" aria-pressed="false"><b aria-hidden="true">♡</b>Tiendita</button>
+    <button data-c="3" aria-pressed="false"><b aria-hidden="true">✉</b>Blog personal</button>
+  </div>
+  <div class="items" id="items"></div>
+  <p class="note">Productos y precios de ejemplo. Todavía no hay pagos.</p>
+</section>
+</div>
+<!-- 🟧 PÁGINA: RETOS DE DIBUJO
+Este bloque es la sección de retos. Contiene el reto del día, el botón para subir
+un dibujo y la galería de participantes con sus likes.
+-->
+
+<div id="retos" hidden>
+  <p><a class="btn" href="#inicio">← Volver al inicio</a></p>
+  <header><h1>Retos de dibujo</h1><p>Una idea nueva para dibujar, practicar y compartir tu arte.</p></header>
+  <section class="card daily-challenge">
+    <p class="challenge-kicker">RETO DEL DÍA</p>
+    <h2 id="dailytitle">Dibuja ojos con personalidad</h2>
+    <p id="dailydesc">Prueba tres estilos distintos: expresivos, misteriosos o divertidos. ¡Tu interpretación es libre!</p>
+  </section>
+  <section>
+    <div class="row challenge-heading"><h2>Galería de participantes</h2><button type="button" class="main" id="uploadart">＋ Subir mi dibujo</button><input type="file" id="artfile" accept="image/*" hidden></div>
+    <p class="note">Dale like a los dibujos que te gusten. Aquí no hay comentarios.</p>
+    <div class="galeria" id="challengegallery"></div>
+  </section>
+</div>
+<!-- 🟩 PÁGINA: MI LISTA DE INTERESES
+Aquí se muestra el contenido que una persona ha marcado como favorito o de interés.
+Incluye el acceso a la tiendita y el contenedor donde JavaScript dibuja la lista.
+-->
+
+<div id="intereses" hidden>
+  <p class="row"><a class="btn" href="#inicio">← Volver al inicio</a><a class="btn" href="#tiendita">Ir a tiendita</a></p>
+  <header><h1>Mi lista de intereses</h1></header>
+  <div id="lista"></div>
+</div>
+<!-- 🟦 PÁGINA: ILUSTRACIONES
+Este bloque contiene la galería de ilustraciones, el acceso a la lista de intereses
+y el control para que la propietaria pueda subir nuevos dibujos.
+-->
+
+<div id="ilustraciones" hidden>
+  <p><a class="btn" href="#inicio">← Volver al inicio</a></p>
+  <p style="text-align:right;margin:0"><a class="btn" id="tolist" href="#intereses">♥ Mi lista de intereses</a></p>
+  <header><h1>Ilustraciones</h1><p>Aquí encontrarás ilustraciones hechas por mí.</p></header>
+  <div class="galeria" id="gallery"></div>
+  <p style="text-align:center;margin-top:32px"><button type="button" class="main" id="add" hidden>+ Subir nuevos dibujos</button><input type="file" id="nimg" accept="image/*" multiple hidden></p>
+  <p class="note">Ilustraciones y precios de ejemplo. Todavía no hay pagos.</p>
+</div>
+<!-- 🩷 PÁGINA: BLOG PERSONAL
+Aquí están las historias y publicaciones del blog, los filtros por categoría
+y el espacio donde se muestran las tarjetas de publicaciones.
+-->
+
+<div id="blog" hidden>
+  <p><a class="btn" href="#inicio">← Volver al inicio</a></p>
+  <header><h1>Mi blog personal</h1><p>¡Bienvenida a mi blog personal! Aquí hablo de opiniones, reseñas, críticas y cosas que me pasan en el día. También comparto mis experiencias con el dibujo, mi vida personal y muchas otras cosas. Este es mi espacio para escribir y compartir lo que quiera.</p></header>
+  <section class="blog-stories">
+    <div class="row blog-section-head"><h2>Historias</h2></div>
+    <input type="file" id="storyfile" accept="image/*,video/*" hidden>
+    <div id="stories" class="stories-row"></div>
+  </section>
+  <section>
+    <div class="row blog-section-head"><h2>Publicaciones</h2><button type="button" class="main" id="newblog">＋ Subir nueva publicación</button></div>
+    <div class="blog-filters" id="blogfilters">
+      <button type="button" data-filter="Todas" aria-pressed="true">Todas</button>
+      <button type="button" data-filter="Experiencias personales" aria-pressed="false">Experiencias personales</button>
+      <button type="button" data-filter="Reseñas" aria-pressed="false">Reseñas</button>
+      <button type="button" data-filter="Dibujo" aria-pressed="false">Dibujo</button>
+      <button type="button" data-filter="Juegos" aria-pressed="false">Juegos</button>
+    </div>
+    <div id="blogposts" class="blog-post-grid"></div>
+  </section>
+</div>
+<!-- 🛍️ PÁGINA: TIENDITA
+Este bloque contiene el encabezado de la tienda y el espacio donde JavaScript
+muestra las tarjetas de productos.
+-->
+
+<div id="tiendita" hidden>
+  <p><a class="btn" href="#inicio">← Volver al inicio</a></p>
+  <p style="text-align:right;margin:0"><a class="btn" href="#intereses">♥ Mi lista de intereses</a></p>
+  <header><h1>Tiendita</h1><p>Recursos, herramientas y cositas para acompañar tu creatividad.</p></header>
+  <div class="galeria" id="storegallery"></div>
+</div>
+</div>
+<!-- 🧩 COMPONENTES COMPARTIDOS Y VENTANAS EMERGENTES
+A partir de aquí se encuentran ventanas que pueden abrirse desde distintas secciones:
+detalles de productos, formulario del blog, comentarios, historias, compra,
+personas interesadas, subida de ilustraciones, menú, perfil e inicio de sesión.
+No son páginas completas; son diálogos superpuestos.
+-->
+<div id="toast" role="status" <div id="toast" role="status" hidden><span>Añadido a tu lista de intereses</span><a class="btn main" href="#intereses">Ver lista</a></div>
+<!-- 🛍️ VENTANA: DETALLE DE PRODUCTO
+Muestra la información ampliada de un producto de la tiendita.
+-->
+<dialog id="productdetail" class="win" aria-labelledby="detailtitle">
+  <div class="box">
+    <div class="row" style="justify-content:space-between;align-items:center"><h3 id="detailtitle"></h3><button type="button" id="closedetail" aria-label="Cerrar">✕</button></div>
+    <img id="detailimg" alt="" style="display:block;width:100%;max-height:240px;object-fit:contain;border-radius:14px;margin:12px 0">
+    <p id="detaildesc"></p>
+    <h3>¿Qué incluye?</h3>
+    <ul id="detailincludes"></ul>
+    <div class="row center"><strong id="detailprice"></strong><button type="button" id="detailinterest">Me interesa</button><button type="button" class="main" id="detailbuy">Comprar</button></div>
+  </div>
+</dialog>
+<!-- ✍️ VENTANA: CREAR PUBLICACIÓN DEL BLOG
+Formulario para elegir foto, escribir título, resumen, contenido y categoría.
+-->
+<dialog id="blogformdlg" class="win" aria-labelledby="blogformtitle">
+  <form class="box" id="blogform">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="blogformtitle">Nueva publicación</h3>
+      <button type="button" id="cancelblog" aria-label="Cerrar ventana">✕</button>
+    </div>
+    <div style="margin:8px 0 18px">
+      <input id="blogimage" type="file" accept="image/*" hidden>
+      <button type="button" id="chooseblogimage" class="btn">＋ Elegir foto</button>
+      <p class="note" style="margin:6px 0">Añade una imagen para acompañar tu publicación (opcional).</p>
+      <img id="blogpreview" alt="Vista previa de la foto elegida" hidden style="max-width:100%;max-height:190px;object-fit:cover;border-radius:14px;display:block;margin:10px 0">
+    </div>
+    <p><label>Título<input id="blogtitle" maxlength="90" required placeholder="Escribe el título de tu publicación..."></label></p>
+    <p><label>Descripción breve<textarea id="blogsummary" rows="3" maxlength="180" required placeholder="Cuéntales brevemente de qué trata..."></textarea></label></p>
+    <p><label>Contenido de la publicación<textarea id="blogcontent" rows="12" maxlength="8000" required placeholder="Escribe aquí todo lo que quieras compartir..."></textarea></label></p>
+    <p><label>Categoría<select id="blogcategory" required>
+      <option value="" disabled selected>Selecciona una categoría</option>
+      <option>Experiencias personales</option><option>Reseñas</option><option>Dibujo</option><option>Juegos</option>
+    </select></label></p>
+    <p class="note" id="blogerror" role="alert"></p>
+    <div class="row center"><button type="submit" class="main">Publicar</button><button type="button" id="cancelblogbottom">Cancelar</button></div>
+  </form>
+</dialog>
+<!-- 💬 VENTANA: LEER PUBLICACIÓN Y COMENTAR
+Muestra una publicación completa y su sección de comentarios.
+-->
+<dialog id="blogdetail" class="win" aria-labelledby="blogdetailtitle"><div class="box">
+  <div class="row" style="justify-content:space-between"><h3 id="blogdetailtitle"></h3><button type="button" id="closeblogdetail">✕</button></div>
+  <p class="note" id="blogdetailmeta"></p><img id="blogdetailimg" alt="" hidden style="width:100%;max-height:320px;object-fit:cover;border-radius:14px">
+  <p id="blogdetailtext" style="white-space:pre-wrap"></p>
+  <section class="blog-comments"><h3>Comentarios</h3><div id="blogcommentlist"></div>
+    <form id="blogcommentform" class="comment-form"><label for="blogcommentinput">Escribe un comentario</label><textarea id="blogcommentinput" maxlength="1000" required placeholder="Comparte tu opinión..."></textarea><button class="main">Comentar</button><p id="blogcommenterror" class="note" role="alert"></p></form>
+  </section>
+  <button type="button" id="deleteblog" hidden>Borrar publicación</button>
+</div></dialog>
+<!-- 📷 VENTANA: VISUALIZAR HISTORIA
+Presenta una historia temporal de imagen o video.
+-->
+<dialog id="storyviewer" class="win" aria-label="Historia"><div class="box">
+  <div class="row" style="justify-content:space-between"><strong id="storywho">Historia</strong><button type="button" id="closestory">✕</button></div>
+  <div id="storymedia"></div><p id="storycaption"></p><button type="button" id="deletestory" hidden>Borrar historia</button>
+</div></dialog>
+<!-- 🧾 VENTANA: RESUMEN DE COMPRA DE DEMOSTRACIÓN
+Muestra los productos seleccionados y el total; no procesa pagos reales.
+-->
+<dialog id="compra" class="win" aria-labelledby="ctitle"><div class="box"><h3 id="ctitle">Tu compra</h3><div id="citems"></div><p><strong id="ctotal"></strong></p><p class="note">Esto es una demostración: todavía no se puede pagar y no se cobra nada.</p><button type="button" id="cclose">Cerrar</button></div></dialog>
+<!-- 👥 VENTANA: PERSONAS INTERESADAS
+Muestra nombres de ejemplo de personas a quienes les interesa una ilustración.
+-->
+<dialog id="gente" class="win" aria-labelledby="gtitle"><div class="box"><h3 id="gtitle"></h3><p class="note">Personas de ejemplo. Los mensajes todavía no se envían.</p><div id="people"></div><button type="button" id="gclose">Cerrar</button></div></dialog>
+<!-- 🎨 VENTANA: SUBIR ILUSTRACIONES
+Formulario de la propietaria para añadir dibujos a la galería.
+-->
+<dialog id="nueva" aria-labelledby="ntitle">
+  <form class="box" id="nform"><h3 id="ntitle">Nueva ilustración</h3>
+  <img id="nprev" alt="Vista previa" style="display:block;margin:12px auto;max-height:160px;border-radius:14px">
+  <p><label>Nombre<input id="nname" maxlength="40" required></label></p>
+  <p><label>Descripción<textarea id="ndesc" rows="2" maxlength="140" required></textarea></label></p>
+  <p><label>Precio en colones<input type="number" id="nprice" min="0" step="100" required></label></p>
+  <p class="note" id="nerr" role="alert"></p>
+  <div class="row center"><button class="main">Guardar</button><button type="button" id="ncancel">Cancelar</button></div></form>
+</dialog>
+<!-- ☰ MENÚ DE CUENTA
+Panel que se abre desde el botón de tres líneas. Incluye perfil e intereses.
+-->
+<dialog id="accountMenu" aria-label="Menú de cuenta">
+  <div class="account-top"><h2>Tu espacio</h2><button type="button" id="closeAccountMenu" aria-label="Cerrar menú">✕</button></div>
+  <button type="button" class="account-profile" id="openProfile">
+    <span class="avatar" id="menuAvatar">?</span>
+    <span><strong id="menuName">Invitada</strong><br><small class="note" id="menuHint">Ver mi perfil</small></span>
+  </button>
+  <button type="button" class="main" id="menuInterests" style="width:100%">♥ Mi lista de intereses</button>
+</dialog>
+<!-- 👤 VENTANA: PERFIL
+Muestra los datos del perfil, biografía y actividad de comentarios/respuestas.
+-->
+<dialog id="profileDialog" class="win" aria-labelledby="profileTitle">
+  <div class="box">
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 id="profileTitle">Mi perfil</h2><button type="button" id="closeProfile">✕</button></div>
+    <div class="row" style="align-items:center;margin:14px 0"><span class="avatar" id="profileAvatar">?</span><div><h3 id="profileName">Invitada</h3><p class="note" id="profileStatus"></p></div></div>
+    <label for="profileBio">Sobre mí (opcional)</label>
+    <textarea id="profileBio" rows="3" maxlength="240" placeholder="Escribe una pequeña descripción sobre ti..."></textarea>
+    <button type="button" class="main" id="saveProfileBio">Guardar descripción</button>
+    <p class="note" id="profileBioNote"></p>
+    <section style="margin-top:24px"><h3>Mis comentarios y respuestas</h3><div id="profileActivity"></div></section>
+    <button type="button" id="profileInterests" class="main">♥ Mi lista de intereses</button>
+  </div>
+</dialog>
+<!-- 🔐 VENTANA: INICIAR SESIÓN Y REGISTRARSE
+Contiene los formularios de acceso, creación de cuenta y selección de personaje.
+-->
+<dialog id="auth" class="win" aria-labelledby="authtitle">
+  <div class="box">
+    <div class="row" style="justify-content:space-between"><h3 id="authtitle">Tu cuenta</h3><button type="button" id="closeauth" aria-label="Cerrar">✕</button></div>
+    <div class="row center" role="tablist" aria-label="Acceso a la cuenta">
+      <button type="button" id="tablogin" class="main" aria-selected="true">Iniciar sesión</button>
+      <button type="button" id="tabregister" aria-selected="false">Registrarse</button>
+    </div>
+    <form id="loginform">
+      <p><label for="loginname">Tu apodo</label><input id="loginname" maxlength="30" autocomplete="username" required placeholder="Escribe tu apodo"></p>
+      <p><label for="loginpass">Contraseña</label><input id="loginpass" type="password" autocomplete="current-password" required placeholder="Tu contraseña"></p>
+      <p class="note" id="loginerror" role="alert"></p>
+      <button class="main" type="submit">Entrar</button>
+    </form>
+    <form id="registerform" hidden>
+      <p><label for="regname">Elige tu apodo</label><input id="regname" maxlength="30" minlength="3" autocomplete="username" required placeholder="Tu apodo"></p>
+      <p><label for="regpass">Crea una contraseña</label><input id="regpass" type="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo 8 caracteres"></p>
+      <p><label for="regpass2">Confirma tu contraseña</label><input id="regpass2" type="password" minlength="8" autocomplete="new-password" required placeholder="Escríbela otra vez"></p>
+      <div class="row center" style="align-items:center"><span id="chosenavatar" class="avatar">?</span><button type="button" id="chooseavatar">Elegir personaje</button></div>
+      <p class="note" id="registererror" role="alert"></p>
+      <button class="main" type="submit">Crear cuenta</button>
+    </form>
+    
+  </div>
+</dialog>
+<!-- 🐸 VENTANA: ELEGIR PERSONAJE
+Selector visual de avatar utilizado durante el registro.
+-->
+<dialog id="chars" aria-labelledby="chartitle">
+  <div class="box"><h3 id="chartitle">Elige tu personaje</h3><div id="charlist"></div><button type="button" id="closechars">Cerrar</button></div>
+</dialog>
+<script>
+/* 🧭 JAVASCRIPT GENERAL
+Funciones auxiliares y variables compartidas. Aquí se define cómo seleccionar elementos
+HTML y crear elementos nuevos; también se guarda el estado de la cuenta activa.
+*/
+
+const $=s=>document.querySelector(s);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+let nick="",photo="",loggedIn=false;
+try{const v=JSON.parse(localStorage.getItem("perfil"));if(v&&v.loggedIn){nick=v.nick||"";photo=v.photo||"";loggedIn=true}}catch(e){}
+function avatar(box,who,src){box.textContent=src?"":(who||"?").replace("Ejemplo: ","").charAt(0).toUpperCase();box.style.backgroundImage=src?'url("'+src+'")':""}
+function me(){avatar($("#myava"),nick||"Invitada",photo);$("#myname").textContent=nick||"Invitada";$("#session").textContent=loggedIn?"Sesión iniciada como "+nick:"";$("#logout").hidden=!loggedIn;$("#openauth").textContent=loggedIn?"Mi cuenta":"Login";if(typeof updateAccountMenu==="function")updateAccountMenu()}
+function save(){try{localStorage.setItem("perfil",JSON.stringify({nick,photo,loggedIn}))}catch(e){}}
+/* 🐾 PERSONAJES Y AVATARES
+Dibujos SVG de los personajes que se pueden elegir como foto de perfil.
+*/
+
+const eye=(x,y)=>`<circle cx='${x}' cy='${y}' r='4' fill='#2b193d'/><circle cx='${x+1.4}' cy='${y-1.4}' r='1.3' fill='#fff'/>`;
+const smile=(y)=>`<path d='M42 ${y}q8 8 16 0' fill='none' stroke='#2b193d' stroke-width='3' stroke-linecap='round'/>`;
+const blush=(y)=>`<circle cx='28' cy='${y}' r='6' fill='#e58a9a' opacity='.6'/><circle cx='72' cy='${y}' r='6' fill='#e58a9a' opacity='.6'/>`;
+const chars=[
+["Cocodrilo","#c5979d",`<circle cx='34' cy='30' r='13' fill='#5f9e62'/><circle cx='66' cy='30' r='13' fill='#5f9e62'/><rect x='18' y='32' width='64' height='56' rx='26' fill='#5f9e62'/><rect x='22' y='56' width='56' height='30' rx='15' fill='#8cc084'/>${eye(34,30)}${eye(66,30)}<circle cx='42' cy='63' r='2.5' fill='#2b193d'/><circle cx='58' cy='63' r='2.5' fill='#2b193d'/><path d='M28 73h44' stroke='#2b193d' stroke-width='3'/><path d='M32 73l4 7 4-7M60 73l4 7 4-7' fill='#fff'/>`],
+["Sapito","#484d6d",`<circle cx='32' cy='34' r='15' fill='#8fca6b'/><circle cx='68' cy='34' r='15' fill='#8fca6b'/><ellipse cx='50' cy='60' rx='36' ry='28' fill='#8fca6b'/>${eye(32,33)}${eye(68,33)}${blush(64)}<path d='M32 62q18 18 36 0' fill='none' stroke='#2b193d' stroke-width='3' stroke-linecap='round'/>`],
+["Gallinita","#4b8f8c",`<circle cx='40' cy='22' r='8' fill='#d9535f'/><circle cx='51' cy='18' r='9' fill='#d9535f'/><circle cx='62' cy='23' r='8' fill='#d9535f'/><circle cx='50' cy='55' r='33' fill='#fbf4ec'/>${eye(38,49)}${eye(62,49)}${blush(61)}<path d='M42 57h16L50 69z' fill='#f2a93b'/><ellipse cx='50' cy='74' rx='5' ry='7' fill='#d9535f'/>`],
+["Osito","#c5979d",`<circle cx='26' cy='30' r='14' fill='#9a6a4c'/><circle cx='74' cy='30' r='14' fill='#9a6a4c'/><circle cx='26' cy='30' r='7' fill='#e3bd9d'/><circle cx='74' cy='30' r='7' fill='#e3bd9d'/><circle cx='50' cy='56' r='33' fill='#9a6a4c'/><ellipse cx='50' cy='67' rx='18' ry='14' fill='#e3bd9d'/>${eye(36,50)}${eye(64,50)}<ellipse cx='50' cy='61' rx='7' ry='5' fill='#2b193d'/>${smile(69)}`],
+["Perrito","#4b8f8c",`<circle cx='50' cy='55' r='32' fill='#e8bd85'/><ellipse cx='21' cy='48' rx='12' ry='25' fill='#8a5a3b' transform='rotate(18 21 48)'/><ellipse cx='79' cy='48' rx='12' ry='25' fill='#8a5a3b' transform='rotate(-18 79 48)'/><ellipse cx='50' cy='67' rx='18' ry='14' fill='#fbf0e2'/>${eye(38,49)}${eye(62,49)}<ellipse cx='50' cy='61' rx='7' ry='5' fill='#2b193d'/><path d='M45 73v5a5 5 0 0 0 10 0v-5z' fill='#e5707f'/>${smile(68)}`],
+["Gatito","#484d6d",`<path d='M19 52L22 14l26 20zM81 52L78 14 52 34z' fill='#f0a860'/><path d='M26 36l1-13 11 9zM74 36l-1-13-11 9z' fill='#e58a9a'/><circle cx='50' cy='58' r='32' fill='#f0a860'/>${eye(37,54)}${eye(63,54)}${blush(66)}<path d='M46 63h8l-4 5z' fill='#c85c6e'/><path d='M41 70q4.500 5 9-1q4.500 6 9 1M8 58l20 4M8 70l20-2M92 58l-20 4M92 70l-20-2' fill='none' stroke='#2b193d' stroke-width='2' stroke-linecap='round'/>`],
+["Sol","#2c365e",`<g stroke='#f6b73c' stroke-width='7' stroke-linecap='round'><path d='M50 8v9M50 83v9M8 50h9M83 50h9M20 20l7 7M73 73l7 7M80 20l-7 7M27 73l-7 7'/></g><circle cx='50' cy='50' r='27' fill='#ffd45c'/>${eye(41,45)}${eye(59,45)}${blush(56).replace("28","32").replace("72","68")}${smile(56)}`],
+["Luna","#2b193d",`<circle cx='50' cy='50' r='32' fill='#f4e7b5'/><circle cx='68' cy='32' r='6' fill='#e3d296'/><circle cx='34' cy='73' r='5' fill='#e3d296'/><path d='M33 48q6 6 12 0M55 48q6 6 12 0' fill='none' stroke='#2b193d' stroke-width='3' stroke-linecap='round'/>${blush(59)}${smile(60)}`]
+].map(([name,bg,body])=>[name,"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 100 100'><rect width='100' height='100' fill='${bg}'/>${body}</svg>`)]);
+const dlg=$("#chars");
+chars.forEach(([name,src])=>{const b=el("button"),i=el("img");b.type="button";i.src=src;i.alt="";b.append(i,el("span",name));b.onclick=()=>{setSelectedCharacter(src,name);dlg.close();document.querySelectorAll("#charlist button").forEach(x=>x.setAttribute("aria-pressed",x===b))};b.setAttribute("aria-pressed","false");$("#charlist").append(b)});
+let selectedPhoto="";
+function setSelectedCharacter(src,name){
+  selectedPhoto=src;
+  $("#chosenavatar").style.backgroundImage='url("'+src+'")';
+  $("#chosenavatar").textContent="";
+  $("#registererror").textContent="Personaje elegido: "+name;
+}
+$("#closechars").onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+$("#openauth").onclick=()=>{if(loggedIn){$("#loginname").value=nick;$("#loginpass").value="";}$("#auth").showModal()};
+$("#closeauth").onclick=()=>$("#auth").close();
+$("#auth").onclick=e=>{if(e.target===$("#auth"))$("#auth").close()};
+$("#chooseavatar").onclick=()=>dlg.showModal();
+$("#tablogin").onclick=()=>{ $("#loginform").hidden=false;$("#registerform").hidden=true;$("#tablogin").classList.add("main");$("#tabregister").classList.remove("main");$("#tablogin").setAttribute("aria-selected","true");$("#tabregister").setAttribute("aria-selected","false");$("#authtitle").textContent="Iniciar sesión";};
+$("#tabregister").onclick=()=>{ $("#loginform").hidden=true;$("#registerform").hidden=false;$("#tabregister").classList.add("main");$("#tablogin").classList.remove("main");$("#tabregister").setAttribute("aria-selected","true");$("#tablogin").setAttribute("aria-selected","false");$("#authtitle").textContent="Crear cuenta";};
+/* 🔐 CUENTAS: REGISTRO E INICIO DE SESIÓN
+Validación de credenciales, almacenamiento local de cuentas, selección de avatar,
+entrada y salida de la cuenta. Es el bloque que conecta con los formularios de acceso.
+*/
+
+async function passwordHash(value){
+  const bytes=new TextEncoder().encode(value);
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function getAccounts(){try{return JSON.parse(localStorage.getItem("suiri_accounts"))||[]}catch(e){return []}}
+function enterAccount(account){
+  nick=account.nick;photo=account.photo||"";loggedIn=true;save();me();updateAccountMenu();$("#hello").textContent="¡Hola, "+nick+"!";$("#auth").close();
+}
+$("#loginform").onsubmit=async e=>{
+  e.preventDefault();$("#loginerror").textContent="";
+  const name=$("#loginname").value.trim(),pass=$("#loginpass").value;
+  // Acceso de propietaria para el prototipo.
+  if(name.toLowerCase()==="suiriney"&&pass==="suiriney"){
+    enterAccount({nick:"suiriney",photo:""});
+    renderBlog();
+    return;
+  }
+  const account=getAccounts().find(a=>a.nick.toLowerCase()===name.toLowerCase());
+  if(!account){$("#loginerror").textContent="Ese apodo no existe. Revisa el nombre o regístrate.";return}
+  try{if(await passwordHash(pass)!==account.passwordHash){$("#loginerror").textContent="La contraseña no es correcta.";return}enterAccount(account);renderBlog()}
+  catch(err){$("#loginerror").textContent="No se pudo validar la contraseña en este navegador. Abre la página desde localhost."}
+};
+$("#registerform").onsubmit=async e=>{
+  e.preventDefault();$("#registererror").textContent="";
+  const name=$("#regname").value.trim(),pass=$("#regpass").value,confirm=$("#regpass2").value;
+  if(name.length<3){$("#registererror").textContent="El apodo debe tener al menos 3 caracteres.";return}
+  if(pass.length<8){$("#registererror").textContent="La contraseña debe tener al menos 8 caracteres.";return}
+  if(pass!==confirm){$("#registererror").textContent="Las contraseñas no coinciden.";return}
+  const accounts=getAccounts();
+  if(accounts.some(a=>a.nick.toLowerCase()===name.toLowerCase())){$("#registererror").textContent="Ese apodo ya está ocupado. Elige otro.";return}
+  if(!selectedPhoto){$("#registererror").textContent="Elige uno de los personajes para tu foto de perfil.";return}
+  try{
+    const account={nick:name,photo:selectedPhoto,passwordHash:await passwordHash(pass)};
+    accounts.push(account);localStorage.setItem("suiri_accounts",JSON.stringify(accounts));
+    enterAccount(account);$("#registerform").reset();selectedPhoto="";
+  }catch(err){$("#registererror").textContent="No se pudo crear la cuenta en este navegador. Abre la página desde localhost."}
+};
+$("#logout").onclick=()=>{loggedIn=false;nick="";photo="";save();me();$("#hello").textContent="Has cerrado sesión."};
+me();
+
+/* ⏱️ TEMPORIZADOR DE DIBUJO Y DESCANSO
+Controla los minutos, el conteo regresivo, iniciar/pausar, reiniciar y cambiar duración.
+Se relaciona con los elementos del temporizador de la página principal.
+*/
+
+let mode="draw",total=1500,left=1500,end=0,timer=null;
+function paint(){const s=Math.ceil(left);$("#time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");$("#ring").style.setProperty("--p",(100-left/total*100)+"%");$("#mins").textContent=mins[mode]+" min";$("#less").disabled=mins[mode]<=5;$("#more").disabled=mins[mode]>=180}
+function stop(){clearInterval(timer);timer=null;$("#go").textContent=left<total&&left>0?"Seguir":"Empezar"}
+function load(){total=left=mins[mode]*60;stop();paint();$("#done").textContent=""}
+$("#go").onclick=()=>{if(timer){left=Math.max(0,(end-Date.now())/1000);return stop()}if(left<=0)left=total;$("#done").textContent="";end=Date.now()+left*1000;$("#go").textContent="Pausar";
+timer=setInterval(()=>{left=Math.max(0,(end-Date.now())/1000);paint();if(!left){stop();$("#done").textContent=mode==="draw"?"¡Tiempo! Estira las manos y toma un descanso.":"Terminó el descanso. ¡A dibujar!"}},250)};
+$("#reset").onclick=load;
+function change(d){const n=Math.min(180,Math.max(5,mins[mode]+d));const diff=(n-mins[mode])*60;if(!diff)return;mins[mode]=n;
+if(left<=0||(!timer&&left===total))return load();
+total=n*60;if(timer){end+=diff*1000;left=Math.max(0,(end-Date.now())/1000)}else{left=Math.max(0,left+diff);stop()}paint()}
+$("#less").onclick=()=>change(-5);$("#more").onclick=()=>change(5);
+$("#modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.k;document.querySelectorAll("#modes button").forEach(x=>x.setAttribute("aria-pressed",x===b));load()};
+paint();
+
+/* 🎵 REPRODUCTOR DE MÚSICA DE LA MESA DE CHARLA
+Genera y controla el audio, las canciones, la portada, el avance y el volumen.
+Este bloque pertenece al reproductor que aparece en la página principal.
+*/
+
+let ac,master,bus,playing=false,cur=0,pos=0,t0=0,nextB=0;
+const art=(bg,body)=>'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="'+bg+'"/>'+body+'</svg>';
+const star=(x,y,k)=>'<path transform="translate('+x+' '+y+') scale('+k+')" fill="#c5979d" d="M0-10L2.9-3.1 9.5-3.1 4.5 1.4 5.9 8.1 0 4.5-5.9 8.1-4.5 1.4-9.5-3.1-2.9-3.1z"/>';
+const songs=[
+{name:"Luna tranquila",mood:"Calma de medianoche",dur:150,beat:.85,wave:"triangle",root:220,
+art:art("#2b193d",'<circle cx="48" cy="52" r="24" fill="#c5979d"/><circle cx="60" cy="44" r="22" fill="#2b193d"/>'+star(74,28,.8)+star(24,26,.5)+star(72,72,.5))},
+{name:"Lluvia en la ventana",mood:"Nostalgia suave",dur:132,beat:.95,wave:"sine",root:196,
+art:art("#484d6d",'<path fill="#c5979d" d="M28 48a14 14 0 0 1 6-26 18 18 0 0 1 33 4 12 12 0 0 1 3 22z"/><path stroke="#8fd0cd" stroke-width="4" stroke-linecap="round" d="M34 58l-5 12M52 60l-5 14M70 58l-5 12"/>')},
+{name:"Té de la tarde",mood:"Calidez y compañía",dur:138,beat:.72,wave:"triangle",root:261.6,
+art:art("#4b8f8c",'<path fill="#2b193d" d="M25 46h40v14a20 20 0 0 1-40 0z"/><path fill="none" stroke="#2b193d" stroke-width="6" d="M65 50a10 10 0 0 1 0 18"/><path fill="none" stroke="#f0dde0" stroke-width="3" stroke-linecap="round" d="M37 38q-6-7 0-14M52 38q-6-7 0-14"/>')},
+{name:"Primer boceto",mood:"Ánimo para empezar",dur:126,beat:.62,wave:"triangle",root:293.7,
+art:art("#2c365e",'<g transform="rotate(45 50 50)"><path fill="#c5979d" d="M42 24h16v42H42z"/><path fill="#f0dde0" d="M42 66h16l-8 16z"/><path fill="#4b8f8c" d="M42 16h16v8H42z"/></g>'+star(24,28,.9)+star(76,74,.7))}];
+const fmt=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+function note(f,when,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(v,when+.06);g.gain.exponentialRampToValueAtTime(.001,when+d);o.connect(g);g.connect(bus);o.start(when);o.stop(when+d)}
+function restart(){if(!ac)return;if(bus)bus.disconnect();bus=ac.createGain();bus.connect(master);t0=ac.currentTime-pos;nextB=Math.ceil(pos/songs[cur].beat)}
+function ui(){const s=songs[cur];$("#seek").value=Math.floor(pos);$("#seek").style.setProperty("--p",pos/s.dur*100+"%");$("#now").textContent=fmt(pos)}
+function load(i){cur=(i+songs.length)%songs.length;const s=songs[cur];pos=0;$("#cover").innerHTML=s.art;$("#song").textContent=s.name;$("#mood").textContent=s.mood;$("#seek").max=s.dur;$("#dur").textContent=fmt(s.dur);restart();ui()}
+function tick(){if(!playing)return;const s=songs[cur];pos=Math.max(0,ac.currentTime-t0);
+if(pos>=s.dur)return load(cur+1);
+while(nextB*s.beat<pos+1.2&&nextB*s.beat<s.dur){const n=nextB++,when=t0+n*s.beat,r=s.root*[1,.8409,1.3348,1.4983][Math.floor(n/4)%4],c=[1,1.25,1.5,1.875].map(x=>x*r);
+if(n%4===0){c.forEach(f=>note(f,when,s.beat*4,.06,s.wave));note(r/2,when,s.beat*3,.16,"sine")}
+if(n%2===0)note(70,when,.25,.25,"sine");if(n%2===1)note(c[(n*3+cur)%4]*2,when,s.beat*1.3,.045,"sine")}
+ui()}
+setInterval(tick,200);
+function setPlaying(v){playing=v;$("#icon").setAttribute("d",v?"M7 4h4v16H7zM14 4h4v16h-4z":"M7 4l13 8-13 8z");$("#play").setAttribute("aria-label",v?"Pausar":"Reproducir")}
+const setVol=()=>{if(master)master.gain.value=$("#vol").value/100};
+$("#vol").oninput=setVol;
+$("#play").onclick=()=>{if(playing){setPlaying(false);ac.suspend();return}
+const first=!ac;if(first){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=1400;master.connect(f);f.connect(ac.destination)}
+ac.resume();setVol();if(first)restart();setPlaying(true);tick()};
+$("#prev").onclick=()=>load(cur-1);$("#next").onclick=()=>load(cur+1);
+$("#seek").oninput=()=>{pos=Math.min(+$("#seek").value,songs[cur].dur-1);restart();ui()};
+load(0);
+
+/* 💬 MESA DE CHARLA: MENSAJES
+Crea los mensajes y sus avatares, permite responder y controla el formulario
+para publicar mensajes en la mesa de charla.
+*/
+
+function message(who,kind,text,src){const d=el("div","","msg"),av=el("span","","avatar mini");avatar(av,who,src);d.append(av,el("strong",who),el("div",text));
+const r=el("button","Responder");r.style.cssText="padding:2px 12px;font-size:.85rem";r.onclick=()=>{$("#text").value="@"+who+" ";typed();$("#text").focus()};d.append(r);$("#feed").prepend(d)}
+message("Ejemplo: Sofi","Consejo","Yo empiezo cada sesión con 5 minutos de garabatos para soltar la mano.");
+message("Ejemplo: Mari","Comentario","¿Alguien más está practicando manos? Podemos compartir avances.");
+$("#post").onsubmit=e=>{e.preventDefault();if(!loggedIn){$("#auth").showModal();$("#loginerror").textContent="Inicia sesión para publicar.";return}const t=$("#text").value.trim();if(!t)return;message(nick,"Comentario",t,photo);$("#text").value="";typed()};
+const typed=()=>{$("#send").hidden=!$("#text").value.trim()};$("#text").oninput=typed;
+
+/* 🏠 CONTENIDO DESTACADO DE LA PÁGINA PRINCIPAL
+Datos de ejemplo que se muestran en los accesos y productos destacados del inicio.
+*/
+
+const data=[
+[["Lámina digital: gatita lectora","₡2 500"],["Fondo de pantalla floral","₡1 500"],["Set de stickers digitales","₡2 000"]],
+[],
+[["Cuaderno imprimible","₡2 000"],["Planner de dibujo","₡3 500"],["Kit de reto de 30 días","₡4 000"],["Pinceles digitales para boceto","₡3 000"],["Plantillas de poses","₡2 500"],["Paletas de color","₡1 000"]],
+[["Cómo vencer la hoja en blanco","Entrada"],["Mi mesa de trabajo","Entrada"],["Lo que dibujé este mes","Entrada"]]];
+function show(i){if(i===1){location.hash="retos";return}if(i===2){location.hash="tiendita";return}if(i===3){location.hash="blog";return}const box=$("#items");box.replaceChildren();data[i].forEach(([n,p])=>{const c=el("div","","card");c.append(el("h3",n),el("p",p));
+const b=el("button",i===3?"Leer":"Me interesa");b.onclick=()=>{b.textContent=i===3?"Próximamente":"Guardado ♡"};c.append(b);box.append(c)})}
+$("#cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.c==="0"){location.hash="ilustraciones";return}document.querySelectorAll("#cats button").forEach(x=>x.setAttribute("aria-pressed",x===b));show(+b.dataset.c)};
+
+/* 🖼️ ILUSTRACIONES Y PRODUCTOS: DATOS DEL CATÁLOGO
+Define imágenes SVG de ejemplo, ilustraciones y productos que se muestran en las galerías.
+*/
+
+const pic=body=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 200 200'>${body}</svg>`);
+const st=(x,y,k,c="#f4e7b5")=>`<path transform='translate(${x} ${y}) scale(${k})' fill='${c}' d='M0-10L2.9-3.1 9.5-3.1 4.500 1.4 5.900 8.1 0 4.500-5.900 8.1-4.500 1.4-9.500-3.1-2.900-3.1z'/>`;
+const bg=c=>`<rect width='200' height='200' fill='${c}'/>`;
+const art6=[
+["Gatita lunar","Una gatita que mira la luna desde su tejado.",2500,bg("#2b193d")+`<circle cx='140' cy='60' r='34' fill='#f4e7b5'/>`+st(40,40,1)+st(75,75,.6)+st(178,130,.7)+`<path fill='#4b3566' d='M0 160L60 128 130 160 170 140 200 155V200H0z'/><path fill='#c5979d' d='M62 130q-6-34 14-44l-2-22 14 12q8-3 16 0l14-12-2 22q18 14 10 44z'/><path fill='none' stroke='#c5979d' stroke-width='9' stroke-linecap='round' d='M114 126q34 4 28-28'/>`],
+["Tarde de té","Una taza calientita para acompañar tus bocetos.",2000,bg("#c5979d")+`<ellipse cx='100' cy='158' rx='70' ry='12' fill='#2c365e'/><path fill='#4b8f8c' d='M55 90h90v28a45 40 0 0 1-90 0z'/><path fill='none' stroke='#4b8f8c' stroke-width='11' d='M145 100a18 18 0 0 1-4 34'/><path fill='none' stroke='#fbf4ec' stroke-width='6' stroke-linecap='round' d='M80 76q-14-18 0-34M105 76q-14-18 0-34M128 76q-14-18 0-34'/>`+st(100,120,1.6,"#fbf4ec")],
+["Bosque de hongos","Honguitos que brillan cuando cae la noche.",3000,bg("#2c365e")+`<path fill='#4b8f8c' d='M0 160q100-30 200 0v40H0z'/><g fill='#fbf4ec'><rect x='55' y='100' width='28' height='62' rx='12'/><rect x='132' y='125' width='18' height='40' rx='9'/></g><path fill='#d9707f' d='M20 110q48-90 98 0z'/><path fill='#8a6fb0' d='M108 132q33-60 66 0z'/><g fill='#fbf4ec'><circle cx='55' cy='88' r='7'/><circle cx='82' cy='94' r='5'/><circle cx='140' cy='118' r='5'/></g>`+st(160,40,.9)+st(40,35,.6)],
+["Ballena soñadora","Una ballena que nada entre nubes y estrellas.",3500,bg("#484d6d")+`<g fill='#c5979d' opacity='.7'><ellipse cx='50' cy='160' rx='55' ry='22'/><ellipse cx='150' cy='170' rx='65' ry='26'/></g><path fill='#8fd0cd' d='M35 100q20-48 80-36 36 8 40 30l28-22q4 24-14 34 18 10 14 30l-30-20q-20 30-70 24-48-8-48-40z'/><circle cx='65' cy='94' r='5' fill='#2b193d'/><path fill='none' stroke='#2b193d' stroke-width='3' d='M45 110q14 10 28 2'/>`+st(40,40,.8)+st(120,30,1.1)+st(175,45,.6)],
+["Florero lila","Flores frescas en tonos morados.",2500,bg("#e8d9e4")+[[70,60,"#8a6fb0"],[105,42,"#c5979d"],[137,68,"#6d4f94"]].map(([x,y,c])=>`<path stroke='#4b8f8c' stroke-width='5' fill='none' d='M100 135L${x} ${y}'/><g fill='${c}'><circle cx='${x-13}' cy='${y}' r='12'/><circle cx='${x+13}' cy='${y}' r='12'/><circle cx='${x}' cy='${y-13}' r='12'/><circle cx='${x}' cy='${y+13}' r='12'/></g><circle cx='${x}' cy='${y}' r='8' fill='#f4e7b5'/>`).join("")+`<path fill='#2c365e' d='M75 125h50l-8 58H83z'/>`],
+["Atardecer en la montaña","El último rayo de sol antes de dormir.",4000,bg("#c5979d")+`<circle cx='100' cy='100' r='42' fill='#f4e7b5'/><path fill='#8a6fb0' d='M0 160L60 80 130 170z'/><path fill='#484d6d' d='M50 180L135 70 200 150v30z'/><path fill='#2b193d' d='M0 165q100-30 200 0v35H0z'/>`+st(35,35,.7,"#fbf4ec")+st(165,30,.9,"#fbf4ec")]
+].map(([n,d,p,b])=>({n,d,p,img:pic(b)}));
+const shopProducts=[
+ {n:"Cuaderno imprimible",d:"Un cuaderno digital para organizar tus sesiones de dibujo, guardar ideas y llevar un registro de tus avances. Puedes imprimir las páginas o utilizarlas en una aplicación de notas compatible.",p:2000,includes:["Portada y página de datos personales","Páginas para bocetos e ideas","Registro de práctica y progreso","Hojas imprimibles en tamaño A4"],img:pic(bg("#d7c7b5")+`<rect x="42" y="28" width="116" height="145" rx="8" fill="#f3eadb" stroke="#3b303c" stroke-width="5"/><path d="M62 58h75M62 75h65M62 92h70M62 120h50" stroke="#8a6b7b" stroke-width="4"/><path d="M52 28v145" stroke="#9a6b56" stroke-width="5"/>`)},
+ {n:"Planner de dibujo",d:"Un planner pensado para planificar tus sesiones, definir objetivos artísticos y mantener constancia sin convertir el dibujo en una obligación pesada. Te ayuda a organizar qué quieres practicar y revisar cómo vas avanzando.",p:3500,includes:["Planificador semanal y mensual","Calendario de práctica","Seguimiento de objetivos","Registro de hábitos y horas de dibujo","Espacios para ideas y notas"],img:pic(bg("#b8c1b0")+`<rect x="35" y="25" width="130" height="150" rx="8" fill="#f1e8d9" stroke="#34313a" stroke-width="5"/><rect x="35" y="25" width="130" height="30" fill="#657c72"/><path d="M52 72h96M52 94h96M52 116h96M52 138h96" stroke="#a99c91" stroke-width="3"/><path d="M75 62v90M115 62v90" stroke="#a99c91" stroke-width="2"/>`)},
+ {n:"Kit de reto de 30 días",d:"Un recorrido de un mes para recuperar la motivación y construir perseverancia. Cada día propone una actividad concreta para que no tengas que pensar qué dibujar antes de empezar.",p:4000,includes:["30 retos diarios explicados","Una página de dibujo para cada reto","Retos de formas, ojos, manos, animales y escenarios","Páginas extra con elementos recortables y pegatinas imprimibles","Registro para marcar los días completados"],img:pic(bg("#c6b1c5")+`<rect x="42" y="22" width="116" height="156" rx="8" fill="#f4e9dc" stroke="#382d3b" stroke-width="5"/><text x="100" y="62" font-size="23" text-anchor="middle" fill="#382d3b" font-family="sans-serif" font-weight="bold">30 DÍAS</text><path d="M60 82h80M60 98h80M60 114h80" stroke="#9a6c91" stroke-width="4"/><circle cx="70" cy="140" r="8" fill="#7d9a82"/><circle cx="100" cy="140" r="8" fill="#7d9a82"/><circle cx="130" cy="140" r="8" fill="#7d9a82"/>`)},
+ {n:"Pinceles digitales para boceto",d:"Un conjunto de pinceles digitales para explorar líneas, trazos sueltos, sombras y texturas. Ideal para encontrar un acabado más personal en tus bocetos.",p:3000,includes:["Pinceles de línea y construcción","Pinceles de textura y sombreado","Pinceles para trazos sueltos","Guía breve de instalación"],img:pic(bg("#c3b9ad")+`<path d="M42 150L140 52" stroke="#3b303c" stroke-width="12" stroke-linecap="round"/><path d="M132 45l20-20 12 12-20 20z" fill="#6c8a7b"/><path d="M35 160q20-20 40 0" fill="none" stroke="#a66b55" stroke-width="7"/><path d="M70 130l50-50M88 145l50-50" stroke="#8a6b7b" stroke-width="5"/>`)},
+ {n:"Plantillas de poses",d:"Plantillas de referencia para practicar el movimiento y la estructura del cuerpo. Úsalas como guía para estudiar proporciones, equilibrio y poses dinámicas.",p:2500,includes:["Plantillas de poses de pie y sentadas","Poses en movimiento","Vistas frontal, lateral y tres cuartos","Hojas de referencia para imprimir"],img:pic(bg("#d9c9b7")+`<g stroke="#3b303c" stroke-width="5" fill="none" stroke-linecap="round"><circle cx="65" cy="45" r="12"/><path d="M65 58v48m0-34L38 88m27-16l25 16m-25 18L43 150m22-44l26 38"/><circle cx="145" cy="45" r="12"/><path d="M145 58l-10 45m8-28l-25 10m27-10l20 18m-30 10l-22 40m22-40l25 35"/></g>`)},
+ {n:"Paletas de color",d:"Colecciones de combinaciones cromáticas listas para inspirar tus ilustraciones. Cada paleta reúne tonos que funcionan bien juntos y te ayuda a salir de los colores de siempre.",p:1000,includes:["12 paletas de color temáticas","Muestras con códigos HEX","Combinaciones cálidas, frías y neutras","Formato de imagen para guardar como referencia"],img:pic(bg("#e4d9c8")+["#a65b4b","#d9a441","#718c78","#4d596e","#b68ba3","#e7cdb5"].map((c,i)=>`<rect x="${22+(i%3)*53}" y="${45+Math.floor(i/3)*58}" width="45" height="48" rx="8" fill="${c}"/>`).join(""))}
+];
+/* ⭐ FAVORITOS, TIENDITA E ILUSTRACIONES
+Guarda dibujos de la propietaria, intereses marcados y productos del catálogo.
+A continuación están las funciones para marcar favoritos, mostrar detalles,
+armar compras de demostración y renderizar las galerías de ilustraciones y tienda.
+*/
+
+let mine=[];try{mine=JSON.parse(localStorage.getItem("arte"))||[]}catch(e){}
+const owner=()=>loggedIn&&nick.trim().toLowerCase()==="suiriney";
+let favs=[];try{favs=JSON.parse(localStorage.getItem("intereses"))||[]}catch(e){}
+function heart(b,name){const on=favs.includes(name);b.textContent=on?"♥ Guardado":"Me interesa";b.setAttribute("aria-pressed",on)}
+const money=n=>"₡"+Number(n).toLocaleString("es-CR");
+const catalog=()=>[...art6,...mine,...shopProducts];
+const fans=[["Ejemplo: Sofi",[0,1,3]],["Ejemplo: Mari",[0,2]],["Ejemplo: Dani",[0,3,5]],["Ejemplo: Lu",[1,4]]];
+const fansOf=a=>fans.filter(f=>f[1].includes(art6.indexOf(a))).map(f=>f[0]);
+function saveFavs(){try{localStorage.setItem("intereses",JSON.stringify(favs))}catch(e){}}
+let ttimer;
+function toast(on){clearTimeout(ttimer);$("#toast").hidden=!on;if(on)ttimer=setTimeout(()=>{$("#toast").hidden=true},5000)}
+$("#toast").onmouseenter=()=>clearTimeout(ttimer);$("#toast").onmouseleave=()=>{ttimer=setTimeout(()=>{$("#toast").hidden=true},3000)};
+function buy(items){$("#citems").replaceChildren(...items.map(a=>el("p",a.n+" · "+money(a.p))));$("#ctotal").textContent="Total: "+money(items.reduce((t,a)=>t+Number(a.p),0));$("#compra").showModal()}
+function people(a){const list=fansOf(a);$("#gtitle").textContent="Les interesa “"+a.n+"”";
+$("#people").replaceChildren(...(list.length?list.map(who=>{const row=el("div","","msg"),av=el("span","","avatar mini");avatar(av,who,"");const b=el("button","Enviar mensaje");
+b.onclick=()=>{const f=el("form"),t=el("textarea"),ok=el("button","Probar envío","main"),r=el("p","","note");t.rows=2;t.required=true;t.setAttribute("aria-label","Mensaje para "+who);t.placeholder="¡Gracias! ¿Qué te gustó del dibujo?";f.append(t,ok,r);f.onsubmit=e=>{e.preventDefault();r.textContent="Así se vería. Todavía no se envió a nadie."};b.replaceWith(f);t.focus()};
+row.append(av,el("strong",who+" "),b);return row}):[el("p","Todavía nadie.")]));$("#gente").showModal()}
+$("#cclose").onclick=()=>$("#compra").close();$("#gclose").onclick=()=>$("#gente").close();
+let activeProduct=null;
+function productDetail(product){
+ activeProduct=product;
+ $("#detailtitle").textContent=product.n;
+ $("#detailimg").src=product.img;$("#detailimg").alt=product.n;
+ $("#detaildesc").textContent=product.d;
+ $("#detailincludes").replaceChildren(...product.includes.map(item=>{const li=el("li",item);return li}));
+ $("#detailprice").textContent=money(product.p);
+ heart($("#detailinterest"),product.n);
+ $("#productdetail").showModal();
+}
+function storeGallery(){
+ $("#storegallery").replaceChildren(...shopProducts.map(product=>{
+  const c=el("article","","card obra store-card"),img=el("img");img.src=product.img;img.alt=product.n;
+  c.append(img,el("h3",product.n),el("p",product.d),el("strong",money(product.p)));
+  const actions=el("div","","row");
+  const more=el("button","Leer más"),interest=el("button"),buyNow=el("button","Comprar","main");
+  heart(interest,product.n);
+  more.onclick=()=>productDetail(product);
+  interest.onclick=()=>{const add=!favs.includes(product.n);favs=add?[...favs,product.n]:favs.filter(n=>n!==product.n);saveFavs();heart(interest,product.n);toast(add)};
+  buyNow.onclick=()=>buy([product]);
+  actions.append(more,interest,buyNow);c.append(actions);return c;
+ }));
+}
+$("#closedetail").onclick=()=>$("#productdetail").close();
+$("#productdetail").onclick=e=>{if(e.target===$("#productdetail"))$("#productdetail").close()};
+$("#detailinterest").onclick=()=>{if(!activeProduct)return;const add=!favs.includes(activeProduct.n);favs=add?[...favs,activeProduct.n]:favs.filter(n=>n!==activeProduct.n);saveFavs();heart($("#detailinterest"),activeProduct.n);toast(add)};
+$("#detailbuy").onclick=()=>{if(activeProduct)buy([activeProduct]);$("#productdetail").close()};
+function gallery(){const boss=owner();$("#add").hidden=!boss;$("#tolist").hidden=boss;$("#gallery").replaceChildren(...catalog().map(a=>{const c=el("article","","card obra"),i=el("img");i.src=a.img;i.alt=a.n;
+c.append(i,el("h3",a.n),el("p",a.d),el("strong",money(a.p)));
+if(boss){const n=fansOf(a).length,v=el("button","♥ "+n+(n===1?" persona interesada":" personas interesadas"));v.onclick=()=>people(a);c.append(v);
+if(mine.includes(a)){const x=el("button","Borrar dibujo");x.onclick=()=>{mine=mine.filter(m=>m!==a);keep();gallery()};c.append(x)}}
+else{const b=el("button"),k=el("button","Comprar","main");heart(b,a.n);b.onmouseenter=b.onfocus=()=>{if(favs.includes(a.n))b.textContent="Quitar de intereses"};b.onmouseleave=b.onblur=()=>heart(b,a.n);
+b.onclick=()=>{const add=!favs.includes(a.n);favs=add?[...favs,a.n]:favs.filter(n=>n!==a.n);saveFavs();heart(b,a.n);toast(add)};k.onclick=()=>buy([a]);c.append(k,b)}
+return c}))}
+/* 💗 PÁGINA «MI LISTA DE INTERESES»
+Construye la lista de elementos guardados, permite quitarlos y calcular el total
+de los elementos seleccionados para la demostración de compra.
+*/
+
+let unchecked=new Set();
+function lista(){const items=catalog().filter(a=>favs.includes(a.n));
+if(owner()||!items.length){const p=el("p",owner()?"Esta lista es para quienes visitan tu tienda.":"Todavía no tienes nada guardado. Toca “Me interesa” en lo que te guste.","note");p.style.textAlign="center";$("#lista").replaceChildren(p);return}
+const all=el("input"),total=el("strong"),go=el("button","","main"),head=el("label","","pick");all.type="checkbox";head.append(all,el("span","Seleccionar todo"));
+const picked=()=>items.filter(a=>!unchecked.has(a.n)),boxes=[];
+const sum=()=>{const m=picked();total.textContent="Total: "+money(m.reduce((t,a)=>t+Number(a.p),0));go.textContent="Comprar seleccionados ("+m.length+")";go.disabled=!m.length;all.checked=m.length===items.length;boxes.forEach(([x,a])=>x.checked=!unchecked.has(a.n))};
+all.onchange=()=>{items.forEach(a=>all.checked?unchecked.delete(a.n):unchecked.add(a.n));sum()};go.onclick=()=>buy(picked());
+const rows=items.map(a=>{const row=el("div","","card fila"),x=el("input"),i=el("img"),t=el("div"),q=el("button","×","remove-fav");q.type="button";q.setAttribute("aria-label","Quitar "+a.n+" de intereses");x.type="checkbox";x.setAttribute("aria-label","Seleccionar "+a.n);boxes.push([x,a]);x.onchange=()=>{x.checked?unchecked.delete(a.n):unchecked.add(a.n);sum()};i.src=a.img;i.alt="";t.append(el("h3",a.n),el("strong",money(a.p)));if(a.includes)t.append(el("p",a.d,"note"));q.onclick=() =>{favs=favs.filter(n=>n!==a.n);unchecked.delete(a.n);saveFavs();lista()};row.append(x,i,t,q);return row});
+const foot=el("div","","row pie");foot.append(total,go);$("#lista").replaceChildren(head,...rows,foot);sum()}
+/* 🧡 PÁGINA «RETOS»
+Maneja las publicaciones de dibujos de los participantes, sus likes,
+la carga de imágenes y el guardado local de los retos.
+*/
+
+let challengePosts=[];
+try{challengePosts=JSON.parse(localStorage.getItem("suiri_challenge_posts"))||[]}catch(e){}
+let challengeLikes=[];
+try{challengeLikes=JSON.parse(localStorage.getItem("suiri_challenge_likes"))||[]}catch(e){}
+const sampleChallengeArt=[
+["Sofi","Ojos de fantasía",`<rect width="200" height="200" fill="#d9b8c8"/><path d="M25 100Q60 45 100 100Q140 45 175 100Q140 155 100 100Q60 155 25 100Z" fill="#f5e9dc" stroke="#33283b" stroke-width="5"/><circle cx="65" cy="100" r="17" fill="#668b83"/><circle cx="135" cy="100" r="17" fill="#668b83"/><circle cx="65" cy="100" r="7" fill="#211b29"/><circle cx="135" cy="100" r="7" fill="#211b29"/>`],
+["Mari","Mirada curiosa",`<rect width="200" height="200" fill="#b8c5a4"/><path d="M25 100Q60 55 100 100Q140 55 175 100" fill="none" stroke="#30283a" stroke-width="8"/><ellipse cx="100" cy="110" rx="55" ry="34" fill="#f5e9dc"/><circle cx="100" cy="110" r="24" fill="#8a6fb0"/><circle cx="100" cy="110" r="10" fill="#211b29"/>`],
+["Dani","Ojos cansados",`<rect width="200" height="200" fill="#b9c6d7"/><path d="M28 95Q100 40 172 95" fill="none" stroke="#33283b" stroke-width="9"/><path d="M35 105Q100 145 165 105" fill="#f5e9dc" stroke="#33283b" stroke-width="5"/><path d="M55 110Q100 130 145 110" fill="none" stroke="#668b83" stroke-width="12"/>`],
+["Lu","Ojos brillantes",`<rect width="200" height="200" fill="#e5c38e"/><path d="M20 100Q100 10 180 100Q100 190 20 100Z" fill="#f5e9dc" stroke="#33283b" stroke-width="5"/><circle cx="100" cy="100" r="35" fill="#668b83"/><circle cx="100" cy="100" r="17" fill="#211b29"/><path d="M100 52v-18M62 65L48 50M138 65l14-15" stroke="#fff" stroke-width="6"/>`],
+["Nina","Ojos de criatura",`<rect width="200" height="200" fill="#8b6b91"/><path d="M25 110Q100 20 175 110Q100 180 25 110Z" fill="#d7e4c4" stroke="#211b29" stroke-width="6"/><ellipse cx="100" cy="105" rx="28" ry="42" fill="#d7a74e"/><ellipse cx="100" cy="105" rx="7" ry="28" fill="#211b29"/>`],
+["Alex","Ojos minimalistas",`<rect width="200" height="200" fill="#d8d1c5"/><path d="M30 100Q65 65 95 100M105 100Q135 65 170 100" fill="none" stroke="#33283b" stroke-width="7" stroke-linecap="round"/><circle cx="65" cy="100" r="8" fill="#668b83"/><circle cx="135" cy="100" r="8" fill="#668b83"/>`]
+];
+const challengePic=body=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${body}</svg>`);
+function saveChallenge(){try{localStorage.setItem("suiri_challenge_posts",JSON.stringify(challengePosts));localStorage.setItem("suiri_challenge_likes",JSON.stringify(challengeLikes))}catch(e){}}
+function challengeGallery(){
+ const box=$("#challengegallery");if(!box)return;
+ const samples=sampleChallengeArt.map(([who,title,body],i)=>({id:"sample-"+i,who,title,img:challengePic(body),sample:true}));
+ const posts=[...samples,...challengePosts];
+ box.replaceChildren(...posts.map(post=>{
+  const c=el("article","","card challenge-card"),img=el("img");img.className="challenge-art";img.src=post.img;img.alt=post.title+" de "+post.who;
+  c.append(img,el("h3",post.title),el("p","por "+post.who));
+  const liked=challengeLikes.includes(post.id),b=el("button",(liked?"♥":"♡")+" "+(post.likes|| (liked?1:0)),"like-btn");b.type="button";b.setAttribute("aria-pressed",liked);
+  b.onclick=()=>{challengeLikes=liked?challengeLikes.filter(x=>x!==post.id):[...challengeLikes,post.id];if(!post.sample){const saved=challengePosts.find(x=>x.id===post.id);if(saved)saved.likes=(saved.likes||0)+(liked?-1:1)}saveChallenge();challengeGallery()};
+  c.append(b);return c;
+ }));
+}
+$("#uploadart").onclick=()=>{if(!loggedIn){$("#auth").showModal();$("#loginerror").textContent="Inicia sesión para subir tu dibujo.";return}$("#artfile").click()};
+$("#artfile").onchange=()=>{
+ const file=$("#artfile").files[0];if(!file)return;
+ if(!file.type.startsWith("image/"))return;
+ const reader=new FileReader();
+ reader.onload=()=>{challengePosts.push({id:"post-"+Date.now(),who:nick,title:"Mi interpretación del reto",img:reader.result,likes:0});saveChallenge();challengeGallery();$("#artfile").value=""};
+ reader.readAsDataURL(file);
+};
+
+/* 💾 GUARDADO DE ILUSTRACIONES
+Persiste en el navegador los dibujos que sube la propietaria.
+*/
+
+function keep(){try{localStorage.setItem("arte",JSON.stringify(mine));return true}catch(e){return false}}
+
+// Blog personal: publicaciones y stories del perfil propietario.
+/* 🩷 PÁGINA «BLOG PERSONAL»
+Incluye las publicaciones de ejemplo, publicaciones creadas por la propietaria,
+historias temporales, filtros, comentarios y respuestas.
+*/
+
+const blogPic=(bg,shape)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="${bg}"/>${shape}</svg>`);
+const sampleBlogs=[
+{id:"sample-b1",title:"Volver a empezar con un cuaderno nuevo",category:"Experiencias personales",summary:"A veces lo que necesitamos es un espacio pequeño para ordenar las ideas.",content:"Hay días en los que cuesta empezar. Últimamente he intentado volver a las cosas sencillas: abrir un cuaderno, escribir un poco y dejar que las ideas salgan sin exigirles demasiado. No todo tiene que convertirse en un proyecto; a veces crear también es descansar.",img:blogPic("#c5979d",'<path d="M170 70h300v260H170z" fill="#f4e7d8"/><path d="M210 120h210M210 160h210M210 200h170M210 240h190" stroke="#4b8f8c" stroke-width="9" stroke-linecap="round"/><path d="M190 70v260" stroke="#484d6d" stroke-width="12"/>')},
+{id:"sample-b2",title:"Probando materiales para dibujar",category:"Dibujo",summary:"Un pequeño repaso de lo que me gustó y lo que todavía no me convence.",content:"He estado probando materiales y formas distintas de trabajar. Me gusta comparar cómo cambia el resultado según el papel, el pincel o la herramienta. Mi consejo es probar poco a poco y anotar qué funciona para cada estilo.",img:blogPic("#4b8f8c",'<path d="M130 300L300 80l42 32-170 220z" fill="#f4e7d8"/><path d="M300 80l28-30 42 32-28 30z" fill="#c5979d"/><circle cx="440" cy="160" r="75" fill="#c5979d"/><circle cx="440" cy="160" r="35" fill="#2b193d"/>')},
+{id:"sample-b3",title:"Una reseña sin spoilers",category:"Reseñas",summary:"Lo que me hizo seguir leyendo y los detalles que más disfruté.",content:"Quería compartir una reseña sin arruinarle la experiencia a nadie. Para mí, una buena historia necesita personajes que despierten curiosidad, ritmo y detalles que se queden dando vueltas después de terminarla. Esta entrada es un ejemplo de cómo estarán organizadas mis reseñas.",img:blogPic("#484d6d",'<path d="M190 75h260v250H190z" fill="#f4e7d8"/><path d="M220 110h200v18H220zM220 150h180v12H220zM220 182h200v12H220zM220 214h165v12H220z" fill="#c5979d"/>')},
+{id:"sample-b4",title:"Pequeños avances, grandes diferencias",category:"Dibujo",summary:"Un antes y después de practicar un poquito cada día.",content:"No siempre noto los avances mientras estoy practicando. Pero cuando comparo dibujos de distintas semanas, aparecen cambios que antes no veía. Por eso quiero guardar aquí algunos procesos, errores y aprendizajes.",img:blogPic("#2c365e",'<path d="M120 300q70-200 180-150t220-80" fill="none" stroke="#c5979d" stroke-width="18" stroke-linecap="round"/><circle cx="210" cy="190" r="45" fill="#4b8f8c"/><circle cx="420" cy="120" r="55" fill="#c5979d"/>')},
+{id:"sample-b5",title:"Un juego que me atrapó",category:"Juegos",summary:"Hablemos de mundos, música y esas ganas de jugar una hora más.",content:"Hay juegos que consiguen que quieras explorar cada rincón. Me encanta cuando el mundo tiene personalidad, la música acompaña y siempre aparece algo nuevo por descubrir. Aquí iré dejando mis opiniones y recomendaciones de videojuegos.",img:blogPic("#4b8f8c",'<rect x="180" y="115" width="280" height="170" rx="45" fill="#2b193d"/><rect x="220" y="155" width="65" height="18" rx="8" fill="#c5979d"/><rect x="244" y="132" width="18" height="65" rx="8" fill="#c5979d"/><circle cx="380" cy="165" r="13" fill="#f4e7d8"/><circle cx="420" cy="210" r="13" fill="#f4e7d8"/>')},
+{id:"sample-b6",title:"Cosas que quiero aprender este año",category:"Experiencias personales",summary:"Ideas, planes y habilidades que me gustaría explorar con calma.",content:"Tengo una lista larga de cosas que me gustaría aprender. Quiero darme permiso de explorar, equivocarme y cambiar de dirección cuando algo deje de interesarme. Este blog también será un registro de ese camino.",img:blogPic("#c5979d",'<path d="M190 70h260v270H190z" fill="#f4e7d8"/><path d="M230 125l18 18 32-40M230 205l18 18 32-40M230 285l18 18 32-40" fill="none" stroke="#4b8f8c" stroke-width="10" stroke-linecap="round"/><path d="M310 125h100M310 205h100M310 285h100" stroke="#484d6d" stroke-width="10" stroke-linecap="round"/>')}
+];
+let blogPosts=[];try{blogPosts=JSON.parse(localStorage.getItem("suiri_blog_posts"))||[]}catch(e){}
+let blogStories=[]; // Historias temporales: se borran al recargar o volver a abrir la web.
+let blogFilter="Todas",activeBlog=null,activeStory=null;
+let blogComments={};try{blogComments=JSON.parse(localStorage.getItem("suiri_blog_comments"))||{}}catch(e){}
+const saveBlog=()=>{try{localStorage.setItem("suiri_blog_posts",JSON.stringify(blogPosts));localStorage.setItem("suiri_blog_comments",JSON.stringify(blogComments));return true}catch(e){return false}};
+function renderBlog(){$("#newblog").hidden=!owner();document.querySelectorAll("#blogfilters button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===blogFilter)));
+ const all=[...blogPosts,...sampleBlogs],shown=blogFilter==="Todas"?all:all.filter(p=>p.category===blogFilter);
+ $("#blogposts").replaceChildren(...shown.map(post=>{const c=el("article","","card blog-post");if(post.img){const im=el("img");im.src=post.img;im.alt="Imagen de: "+post.title;c.append(im)}c.append(el("p",post.category,"blog-category"),el("h3",post.title),el("p",post.summary,"blog-summary"));const b=el("button","Leer publicación","main");b.onclick=()=>openBlog(post);c.append(b);return c}));
+ const strip=$("#stories");strip.replaceChildren();
+ const add=el("button","+","story-add");add.type="button";add.title="Seleccionar una foto o un video";add.setAttribute("aria-label","Subir una foto o un video" );add.onclick=()=>$("#storyfile").click();const addItem=el("div","","story-item");addItem.append(add,el("span","Añadir","story-label"));strip.append(addItem);
+ blogStories.forEach(st=>{const item=el("div","","story-item"),b=el("button","","story-bubble");b.type="button";if(st.type.startsWith("video/")){const v=el("video");v.src=st.media;v.muted=true;v.playsInline=true;b.append(v)}else{const im=el("img");im.src=st.media;im.alt="Historia";b.append(im)}b.onclick=()=>openStory(st);item.append(b,el("span",st.caption||"Mi historia","story-label"));strip.append(item)});
+}
+function renderBlogComments(){if(!activeBlog)return;const list=$("#blogcommentlist"),items=blogComments[activeBlog.id]||[];list.replaceChildren();if(!items.length)list.append(el("p","Aún no hay comentarios. ¡Sé la primera persona en comentar!","note"));items.forEach(comment=>{const wrap=el("div","","blog-comment"),head=el("strong",comment.author||"Usuario"),body=el("p",comment.text),actions=el("div","","comment-actions"),like=el("button","♡ "+(comment.likes||0)),reply=el("button","Responder");like.type=reply.type="button";like.setAttribute("aria-pressed",String((comment.likedBy||[]).includes(nick)));like.onclick=()=>{if(!loggedIn){$("#auth").showModal();return}comment.likedBy=comment.likedBy||[];const idx=comment.likedBy.indexOf(nick);if(idx>=0)comment.likedBy.splice(idx,1);else comment.likedBy.push(nick);comment.likes=comment.likedBy.length;saveBlog();renderBlogComments()};reply.onclick=()=>{if(!loggedIn){$("#auth").showModal();return}$("#blogcommentinput").value="@"+(comment.author||"Usuario")+" ";$("#blogcommentinput").focus()};actions.append(like,reply);wrap.append(head,body,actions);(comment.replies||[]).forEach(r=>{const child=el("div","","blog-comment blog-reply");child.append(el("strong",r.author||"Usuario"),el("p",r.text));wrap.append(child)});list.append(wrap)})}
+function openBlog(post){activeBlog=post;$("#blogdetailtitle").textContent=post.title;$("#blogdetailmeta").textContent=post.category;$("#blogdetailtext").textContent=post.content;$("#blogdetailimg").hidden=!post.img;if(post.img)$("#blogdetailimg").src=post.img;$("#deleteblog").hidden=!(owner()&&blogPosts.some(p=>p.id===post.id));$("#blogcommenterror").textContent="";renderBlogComments();$("#blogdetail").showModal()}
+$("#blogcommentform").onsubmit=e=>{e.preventDefault();if(!loggedIn){$("#blogcommenterror").textContent="Inicia sesión para comentar.";$("#auth").showModal();return}const value=$("#blogcommentinput").value.trim();if(!value||!activeBlog)return;const items=blogComments[activeBlog.id]||(blogComments[activeBlog.id]=[]);const match=value.match(/^@(\S+)\s+(.+)$/s);if(match){const parent=items.find(c=>(c.author||"").toLowerCase()===match[1].toLowerCase());if(parent){parent.replies=parent.replies||[];parent.replies.push({author:nick,text:match[2]})}else items.push({author:nick,text:value,likes:0,replies:[]})}else items.push({author:nick,text:value,likes:0,replies:[]});$("#blogcommentinput").value="";saveBlog();renderBlogComments()};
+$("#blogfilters").onclick=e=>{const b=e.target.closest("button[data-filter]");if(!b)return;blogFilter=b.dataset.filter;renderBlog()};
+$("#newblog").onclick=()=>{if(!owner())return;$("#blogform").reset();$("#blogpreview").hidden=true;$("#blogerror").textContent="";$("#blogformdlg").showModal()};
+$("#chooseblogimage").onclick=()=>$("#blogimage").click();$("#cancelblogbottom").onclick=()=>$("#blogformdlg").close();
+$("#blogimage").onchange=()=>{const f=$("#blogimage").files[0],prev=$("#blogpreview");if(!f){prev.hidden=true;return}if(!f.type.startsWith("image/")||f.size>2*1024*1024){$("#blogerror").textContent="Elige una imagen de máximo 2 MB.";$("#blogimage").value="";prev.hidden=true;return}const r=new FileReader();r.onload=()=>{prev.src=r.result;prev.hidden=false};r.readAsDataURL(f)};
+$("#cancelblog").onclick=()=>$("#blogformdlg").close();
+$("#blogform").onsubmit=e=>{e.preventDefault();if(!owner())return;const file=$("#blogimage").files[0];const publish=img=>{blogPosts.unshift({id:"blog-"+Date.now(),title:$("#blogtitle").value.trim(),category:$("#blogcategory").value,summary:$("#blogsummary").value.trim(),content:$("#blogcontent").value.trim(),img:img||"",date:new Date().toISOString()});if(!saveBlog()){$("#blogerror").textContent="No hay espacio disponible en este navegador. Prueba con una foto más pequeña.";blogPosts.shift();return}blogFilter="Todas";$("#blogformdlg").close();renderBlog()};if(file){const r=new FileReader();r.onload=()=>publish(r.result);r.readAsDataURL(file)}else publish("")};
+$("#closeblogdetail").onclick=()=>$("#blogdetail").close();
+$("#deleteblog").onclick=()=>{if(!activeBlog||!owner())return;blogPosts=blogPosts.filter(p=>p.id!==activeBlog.id);saveBlog();$("#blogdetail").close();renderBlog()};
+$("#storyfile").onchange=()=>{const f=$("#storyfile").files[0];$("#storyfile").value="";if(!f)return;if(!(f.type.startsWith("image/")||f.type.startsWith("video/"))||f.size>5*1024*1024){alert("Elige una foto o video de máximo 5 MB.");return}const r=new FileReader();r.onload=()=>{blogStories.unshift({id:"story-"+Date.now(),type:f.type,media:r.result,caption:"Mi historia",created:Date.now()});renderBlog()};r.readAsDataURL(f)};
+function openStory(st){activeStory=st;$("#storywho").textContent="Mi historia";$("#storycaption").textContent=st.caption||"";const box=$("#storymedia");box.replaceChildren();if(st.type.startsWith("video/")){const v=el("video");v.src=st.media;v.controls=true;v.autoplay=true;v.playsInline=true;box.append(v)}else{const im=el("img");im.src=st.media;im.alt="Historia";box.append(im)}$("#deletestory").hidden=!owner();$("#storyviewer").showModal()}
+$("#closestory").onclick=()=>{$("#storyviewer").close();$("#storymedia").replaceChildren()};
+$("#deletestory").onclick=()=>{if(!activeStory||!owner())return;blogStories=blogStories.filter(s=>s.id!==activeStory.id);$("#storyviewer").close();renderBlog()};
+
+// Menú y perfil de usuario
+/* 👤 MENÚ Y PERFIL DE USUARIO
+Actualiza el menú de tres líneas, muestra la información del perfil,
+guarda la biografía y reúne la actividad de comentarios y respuestas.
+*/
+
+function profileBioKey(){return "suiri_profile_bio_"+(nick||"guest").toLowerCase()}
+function updateAccountMenu(){
+  const name=loggedIn?nick:"Invitada";
+  $("#menuName").textContent=name;
+  $("#menuHint").textContent="";
+  avatar($("#menuAvatar"),name,photo);
+}
+function renderProfile(){
+  const name=loggedIn?nick:"Invitada";
+  $("#profileName").textContent=name;
+  $("#profileStatus").textContent=loggedIn?"Cuenta activa":"Estás navegando como invitada";
+  avatar($("#profileAvatar"),name,photo);
+  $("#profileBio").value=loggedIn?(localStorage.getItem(profileBioKey())||""):"";
+  $("#profileBio").disabled=!loggedIn;
+  $("#saveProfileBio").hidden=!loggedIn;
+  $("#profileBioNote").textContent=loggedIn?"Tu descripción es opcional.":"Inicia sesión para añadir una descripción a tu perfil.";
+  const list=$("#profileActivity");list.replaceChildren();
+  const entries=[];
+  for(const [postId,comments] of Object.entries(blogComments)){
+    const post=[...blogPosts,...sampleBlogs].find(p=>p.id===postId);
+    comments.forEach(c=>{
+      if(loggedIn&&(c.author||"").toLowerCase()===nick.toLowerCase()){
+        entries.push({postId,title:post?.title||"Publicación",text:c.text,kind:"Comentario"});
+        (c.replies||[]).forEach(r=>entries.push({postId,title:post?.title||"Publicación",text:r.text,kind:"Respuesta de "+(r.author||"Usuario")+" a tu comentario"}));
+      }
+      (c.replies||[]).forEach(r=>{if(loggedIn&&(r.author||"").toLowerCase()===nick.toLowerCase()&&(c.author||"").toLowerCase()!==nick.toLowerCase())entries.push({postId,title:post?.title||"Publicación",text:r.text,kind:"Tu respuesta a "+(c.author||"Usuario")})});
+    });
+  }
+  if(!loggedIn)list.append(el("p","Inicia sesión para consultar tus comentarios y respuestas.","note"));
+  else if(!entries.length)list.append(el("p","Todavía no has escrito comentarios ni respuestas.","note"));
+  else entries.reverse().forEach(item=>{
+    const row=el("div","","profile-activity");
+    row.append(el("strong",item.kind+" · "+item.title),el("p",item.text));
+    const open=el("button","Ver conversación");open.type="button";open.onclick=()=>{const post=[...blogPosts,...sampleBlogs].find(p=>p.id===item.postId);if(post){$("#profileDialog").close();location.hash="blog";setTimeout(()=>openBlog(post),80)}};
+    row.append(open);list.append(row);
+  });
+}
+$("#menuToggle").onclick=()=>{updateAccountMenu();$("#accountMenu").showModal();$("#menuToggle").setAttribute("aria-expanded","true")};
+$("#closeAccountMenu").onclick=()=>{$("#accountMenu").close();$("#menuToggle").setAttribute("aria-expanded","false")};
+$("#accountMenu").addEventListener("close",()=>$("#menuToggle").setAttribute("aria-expanded","false"));
+$("#openProfile").onclick=()=>{$("#accountMenu").close();if(!loggedIn){$("#auth").showModal();return}renderProfile();$("#profileDialog").showModal()};
+$("#closeProfile").onclick=()=>$("#profileDialog").close();
+$("#saveProfileBio").onclick=()=>{if(!loggedIn)return;localStorage.setItem(profileBioKey(),$("#profileBio").value.trim());$("#profileBioNote").textContent="Descripción guardada."};
+$("#menuInterests").onclick=()=>{$("#accountMenu").close();location.hash="intereses"};
+$("#profileInterests").onclick=()=>{$("#profileDialog").close();location.hash="intereses"};
+
+/* 🧭 NAVEGACIÓN ENTRE SECCIONES
+Lee la sección indicada en la dirección (hash), muestra la página correspondiente
+y ejecuta la función que actualiza su contenido. Este bloque enlaza las secciones
+que visualmente están dentro del mismo documento HTML.
+*/
+
+function route(){const h=location.hash.slice(1),page=["ilustraciones","intereses","retos","tiendita","blog"].includes(h)?h:"inicio";["inicio","ilustraciones","intereses","retos","tiendita","blog"].forEach(id=>$("#"+id).hidden=id!==page);toast(false);if(page==="ilustraciones")gallery();if(page==="intereses")lista();if(page==="retos")challengeGallery();if(page==="tiendita")storeGallery();if(page==="blog")renderBlog();scrollTo(0,0)}
+addEventListener("hashchange",route);
+/* 📤 CARGA DE ILUSTRACIONES
+Gestiona la selección de archivos, la vista previa y el guardado de nuevos dibujos.
+*/
+
+let queue=[],nurl="";
+function nextFile(){URL.revokeObjectURL(nurl);const f=queue[0];if(!f){$("#nueva").close();return}$("#nform").reset();$("#nerr").textContent="";$("#ntitle").textContent=queue.length>1?"Nueva ilustración (faltan "+queue.length+")":"Nueva ilustración";nurl=URL.createObjectURL(f);$("#nprev").src=nurl;if(!$("#nueva").open)$("#nueva").showModal()}
+$("#add").onclick=()=>$("#nimg").click();
+$("#nimg").onchange=()=>{queue=[...$("#nimg").files];$("#nimg").value="";if(queue.length)nextFile()};
+$("#nprev").onerror=()=>{$("#nerr").textContent="No pude abrir esta imagen. Cancela y prueba con un JPG o PNG."};
+$("#ncancel").onclick=()=>{queue=[];nextFile()};
+$("#nueva").oncancel=()=>{queue=[]};
+$("#nform").onsubmit=e=>{e.preventDefault();const i=$("#nprev");if(!owner()||!i.naturalWidth)return;
+const k=Math.min(1,600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+mine.push({n:$("#nname").value,d:$("#ndesc").value,p:$("#nprice").value,img:c.toDataURL("image/jpeg",.85)});const ok=keep();gallery();if(!ok)alertless();queue.shift();nextFile()};
+const alertless=()=>{$("#add").textContent="+ Subir nuevos dibujos (el último no se pudo guardar)"};
+route();
+</script>
+
+</body></html>
